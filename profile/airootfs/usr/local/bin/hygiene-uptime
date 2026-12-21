@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# SleepOS — the grind check.
+# If the machine has been up for GRIND_DAYS without a break, say so.
+
+set -u
+CONF=/etc/hygiene.conf
+[ -r "$CONF" ] && . "$CONF"
+: "${GRIND_DAYS:=5}"
+
+up=$(awk '{print int($1)}' /proc/uptime)
+days=$(( up / 86400 ))
+if [ "$days" -ge "$GRIND_DAYS" ]; then
+  msg="This PC has been running for ${days} days straight. Take a break — it's rest mode time."
+  if command -v notify-send >/dev/null 2>&1; then
+    notify-send -u critical -a SleepOS "SleepOS" "$msg" 2>/dev/null
+  fi
+  echo "SleepOS: $msg"
+fi

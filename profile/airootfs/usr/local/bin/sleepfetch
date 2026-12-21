@@ -1,0 +1,82 @@
+#!/usr/bin/env bash
+# sleepfetch — SleepOS system info, sleepy edition.
+
+set -u
+
+# --- colours ------------------------------------------------------------
+B=$'\e[1m'; D=$'\e[2m'; R=$'\e[0m'
+P=$'\e[38;5;141m'   # purple (art)
+C=$'\e[38;5;117m'   # cyan   (labels)
+G=$'\e[38;5;180m'   # sand   (moon)
+W=$'\e[38;5;255m'   # white  (values)
+
+# --- art ----------------------------------------------------------------
+art=(
+"       ${G}.-'\"'-.${R}        ${P}zZ${R}"
+"     ${G}.'  .-.  '.${R}    ${P}zZ${R}"
+"    ${G}/   /   \\   \\${R}  ${P}zZ${R}"
+"    ${G}|  | ${W}o${G}  |  |${R} ${P}zZ${R}"
+"    ${G}|   \\ - /   |${R}"
+"     ${G}\\   '-'   /${R}"
+"      ${G}'.     .'${R}"
+"        ${G}'---'${R}"
+)
+
+# --- info ---------------------------------------------------------------
+user=$(id -un 2>/dev/null || echo "${USER:-?}")
+host="${HOSTNAME:-$(cat /etc/hostname 2>/dev/null || echo '?')}"
+
+os_name="SleepOS"
+[ -r /etc/os-release ] && . /etc/os-release 2>/dev/null && os_name="${PRETTY_NAME:-$NAME}"
+
+kernel=$(uname -r)
+uptime_s=$(awk '{print int($1)}' /proc/uptime 2>/dev/null || echo 0)
+up_d=$(( uptime_s / 86400 )); up_h=$(( (uptime_s % 86400) / 3600 )); up_m=$(( (uptime_s % 3600) / 60 ))
+uptime_h="${up_d}d ${up_h}h ${up_m}m"
+
+packages=$( (pacman -Q 2>/dev/null || true) | wc -l )
+
+cpu=$(awk -F': ' '/^model name/ {print $2; exit}' /proc/cpuinfo 2>/dev/null)
+cores=$(nproc 2>/dev/null || echo 1)
+
+gpu=$( (lspci 2>/dev/null || true) | awk -F': ' '/VGA compatible|3D controller/ {print $2; exit}' )
+
+mem_total=$(awk '/^MemTotal:/ {print int($2/1024)}' /proc/meminfo 2>/dev/null)
+mem_used=$(awk '/^MemTotal:/ {t=$2} /^MemAvailable:/ {a=$2} END {print int((t-a)/1024)}' /proc/meminfo 2>/dev/null)
+
+batt=$(for b in /sys/class/power_supply/BAT*; do [ -r "$b/capacity" ] && cat "$b/capacity" && break; done 2>/dev/null)
+
+shell_name=$(basename "${SHELL:-bash}")
+desktop="${XDG_CURRENT_DESKTOP:-?}"
+session_type="${XDG_SESSION_TYPE:-?}"
+
+sleep_next=$(systemctl list-timers hygiene-night.timer --no-legend --no-pager 2>/dev/null | awk '{print $3, $4}' | head -n1)
+[ -n "${sleep_next:-}" ] || sleep_next="01:00"
+
+info=(
+"${B}${user}@${host}${R}"
+"${D}-------------------${R}"
+"${C}OS      ${R} ${W}${os_name}${R}"
+"${C}Kernel  ${R} ${W}${kernel}${R}"
+"${C}Uptime  ${R} ${W}${uptime_h}${R}"
+"${C}Shell   ${R} ${W}${shell_name}${R}"
+"${C}Desktop ${R} ${W}${desktop} (${session_type})${R}"
+"${C}Packages${R} ${W}${packages}${R}"
+"${C}CPU     ${R} ${W}${cpu} (${cores})${R}"
+"${C}GPU     ${R} ${W}${gpu:-?}${R}"
+"${C}Memory  ${R} ${W}${mem_used} MiB / ${mem_total} MiB${R}"
+)
+[ -n "${batt:-}" ] && info+=("${C}Battery ${R} ${W}${batt}%${R}")
+info+=("${C}Sleep at${R} ${W}${sleep_next}${R}")
+
+printf '\n'
+lines=${#info[@]}
+[ "${#art[@]}" -gt "$lines" ] && lines=${#art[@]}
+for ((i=0; i<lines; i++)); do
+  a="${art[i]:-}"
+  b="${info[i]:-}"
+  plain=$(printf '%s' "$a" | sed -E 's/\x1b\[[0-9;]*m//g')
+  pad=$(( 30 - ${#plain} )); [ "$pad" -lt 0 ] && pad=0
+  printf ' %s%*s  %s\n' "$a" "$pad" "" "$b"
+done
+printf '\n'

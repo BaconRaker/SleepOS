@@ -1,0 +1,10 @@
+[Unit]
+Description=SleepOS uptime break reminder (hourly)
+
+[Timer]
+OnCalendar=hourly
+Persistent=true
+Unit=hygiene-uptime.service
+
+[Install]
+WantedBy=timers.target

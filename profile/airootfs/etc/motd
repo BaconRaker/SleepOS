@@ -1,0 +1,9 @@
+Welcome to SleepOS.
+
+  * the 1 AM check is armed           (hygiene-night.timer)
+  * the grind check runs hourly       (hygiene-uptime.timer)
+  * settings live in                  /etc/hygiene.conf
+
+Installing: open "Install SleepOS" in the application menu.
+
+Go to sleep.

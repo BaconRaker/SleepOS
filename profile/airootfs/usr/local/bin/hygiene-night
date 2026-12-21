@@ -1,0 +1,73 @@
+#!/usr/bin/env bash
+# SleepOS — the night check.
+# Runs from hygiene-night.timer. Inside the night window:
+#   - detects whether media is playing (MPRIS via playerctl)
+#   - waits for the track to finish (or GRACE seconds)
+#   - asks "are you actually asleep?" (kdialog, 10 s timeout)
+#   - says good night, then suspends (or powers off)
+
+set -u
+CONF=/etc/hygiene.conf
+[ -r "$CONF" ] && . "$CONF"
+: "${NIGHT_START:=1}"
+: "${NIGHT_END:=6}"
+: "${GRACE:=60}"
+: "${ACTION:=suspend}"          # suspend | poweroff
+: "${MAX_MEDIA_WAIT:=600}"      # never wait longer than this, even for a long mix
+: "${ASMR_PROMPT:=1}"
+: "${ASMR_LIST:=/etc/sleepos/asmr.txt}"
+
+hour=$((10#$(date +%H)))
+if [ "$hour" -ge "$NIGHT_END" ] || [ "$hour" -lt "$NIGHT_START" ]; then
+  exit 0
+fi
+
+say() {
+  if command -v notify-send >/dev/null 2>&1; then
+    notify-send -u critical -a SleepOS "SleepOS" "$1" 2>/dev/null
+  fi
+  echo "SleepOS: $1"
+}
+
+asmr_hint() {
+  [ -r "$ASMR_LIST" ] || return 0
+  mapfile -t _list < <(grep -vE '^\s*($|#)' "$ASMR_LIST")
+  [ "${#_list[@]}" -gt 0 ] || return 0
+  printf '%s' "${_list[$((RANDOM % ${#_list[@]}))]}"
+}
+
+playing=0
+wait=0
+if command -v playerctl >/dev/null 2>&1; then
+  if [ "$(playerctl status 2>/dev/null)" = "Playing" ]; then
+    playing=1
+    len=$(playerctl metadata mpris:length 2>/dev/null || echo 0)
+    pos=$(playerctl position 2>/dev/null | cut -d. -f1 || echo 0)
+    [ -n "$len" ] || len=0
+    [ -n "$pos" ] || pos=0
+    remaining=$(( len / 1000000 - pos ))
+    [ "$remaining" -lt 0 ] && remaining=0
+    [ "$remaining" -gt "$MAX_MEDIA_WAIT" ] && remaining=$MAX_MEDIA_WAIT
+    wait=$(( remaining + GRACE ))
+    say "Nice music — but it's ${hour}:00. Finish this track, then I'm turning off."
+  fi
+fi
+
+if [ "$playing" = 1 ]; then
+  sleep "$wait" 2>/dev/null || sleep "$GRACE"
+
+  # "are you actually asleep?" — 10 second window
+  if [ "$ASMR_PROMPT" = "1" ] && command -v kdialog >/dev/null 2>&1; then
+    if kdialog --title "SleepOS" --yesno "Are you actually awake?\n\n(10 seconds to answer)" --timeout 10 2>/dev/null; then
+      hint=$(asmr_hint)
+      say "Well — maybe this isn't working. Grab some water, go to the toilet, then back to the ASMR. Otherwise your sleep hygiene gets worse.${hint:+ Next: $hint}"
+      exit 0
+    fi
+  fi
+else
+  say "It's ${hour}:00 — time to sleep. Turning off in ${GRACE}s."
+  sleep "$GRACE"
+fi
+
+say "Good night."
+systemctl "$ACTION"

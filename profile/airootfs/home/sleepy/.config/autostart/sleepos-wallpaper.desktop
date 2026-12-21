@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=SleepOS Wallpaper
+Exec=sh -c "sleep 4; plasma-apply-wallpaperimage /usr/share/sleepos/wallpaper.png"
+OnlyShowIn=KDE;
+Hidden=false
+NoDisplay=true
+X-GNOME-Autostart-enabled=true

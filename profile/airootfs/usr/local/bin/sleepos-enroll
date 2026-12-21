@@ -1,0 +1,99 @@
+#!/usr/bin/env bash
+# SleepOS — copy the live-only parts into an installed system.
+# Usage: sudo sleepos-enroll [/path/to/target-root]   (default: /mnt)
+
+set -euo pipefail
+
+TARGET="${1:-/mnt}"
+
+if [ ! -d "$TARGET/usr" ] || [ ! -d "$TARGET/etc" ]; then
+  echo "sleepos-enroll: '$TARGET' does not look like a mounted target root" >&2
+  echo "usage: sleepos-enroll /path/to/target-root" >&2
+  exit 1
+fi
+
+if [ ! -r /etc/hygiene.conf ]; then
+  echo "sleepos-enroll: this must be run from the SleepOS live system" >&2
+  exit 1
+fi
+
+echo "Installing SleepOS files into $TARGET ..."
+
+# --- hygiene / sleep coach ---------------------------------------------
+install -Dm644 /etc/hygiene.conf                     "$TARGET/etc/hygiene.conf"
+install -Dm755 /usr/local/bin/hygiene-night          "$TARGET/usr/local/bin/hygiene-night"
+install -Dm755 /usr/local/bin/hygiene-uptime         "$TARGET/usr/local/bin/hygiene-uptime"
+install -Dm644 /etc/systemd/system/hygiene-night.service  "$TARGET/etc/systemd/system/hygiene-night.service"
+install -Dm644 /etc/systemd/system/hygiene-night.timer    "$TARGET/etc/systemd/system/hygiene-night.timer"
+install -Dm644 /etc/systemd/system/hygiene-uptime.service "$TARGET/etc/systemd/system/hygiene-uptime.service"
+install -Dm644 /etc/systemd/system/hygiene-uptime.timer   "$TARGET/etc/systemd/system/hygiene-uptime.timer"
+
+mkdir -p "$TARGET/etc/systemd/system/timers.target.wants"
+ln -sf /etc/systemd/system/hygiene-night.timer  "$TARGET/etc/systemd/system/timers.target.wants/hygiene-night.timer"
+ln -sf /etc/systemd/system/hygiene-uptime.timer "$TARGET/etc/systemd/system/timers.target.wants/hygiene-uptime.timer"
+
+# --- slur_mode / guard ---------------------------------------------------
+install -Dm755 /usr/local/bin/slur                   "$TARGET/usr/local/bin/slur"
+install -Dm644 /etc/profile.d/sleepos-slur.sh        "$TARGET/etc/profile.d/sleepos-slur.sh"
+install -Dm644 /etc/bash.bashrc                      "$TARGET/etc/bash.bashrc"
+
+# --- ASMR list -----------------------------------------------------------
+install -Dm644 /etc/sleepos/asmr.txt                 "$TARGET/etc/sleepos/asmr.txt"
+
+# --- branding / art / fetch ---------------------------------------------
+install -Dm644 /usr/share/sleepos/wallpaper.png      "$TARGET/usr/share/sleepos/wallpaper.png"
+install -Dm644 /usr/share/sleepos/logo.svg           "$TARGET/usr/share/sleepos/logo.svg"
+install -Dm755 /usr/local/bin/sleepfetch             "$TARGET/usr/local/bin/sleepfetch"
+install -Dm644 /etc/motd                             "$TARGET/etc/motd"
+install -Dm644 /etc/issue                            "$TARGET/etc/issue"
+install -Dm644 /etc/os-release                       "$TARGET/etc/os-release"
+
+# SDDM: use Breeze with our background + logo
+install -Dm644 /etc/sddm.conf.d/20-theme.conf        "$TARGET/etc/sddm.conf.d/20-theme.conf"
+install -Dm644 /usr/share/sddm/themes/breeze/theme.conf.user \
+                                                     "$TARGET/usr/share/sddm/themes/breeze/theme.conf.user"
+
+# --- the first normal user: wallpaper autostart + sleepfetch --------------
+read -r U_NAME U_UID U_GID U_HOME < <(
+  awk -F: '$3 >= 1000 && $3 < 60000 {print $1, $3, $4, $6; exit}' "$TARGET/etc/passwd"
+) || true
+
+if [ -n "${U_NAME:-}" ] && [ -d "$TARGET$U_HOME" ]; then
+  echo "Configuring home of '$U_NAME' ($U_HOME) ..."
+  mkdir -p "$TARGET$U_HOME/.config/autostart"
+  install -m644 /home/sleepy/.config/autostart/sleepos-wallpaper.desktop \
+    "$TARGET$U_HOME/.config/autostart/sleepos-wallpaper.desktop"
+  if ! grep -qs sleepfetch "$TARGET$U_HOME/.bashrc"; then
+    printf '\n# SleepOS — show sleepfetch in interactive shells\nif [[ $- == *i* ]] && [[ -x /usr/local/bin/sleepfetch ]]; then\n  sleepfetch\nfi\n' \
+      >> "$TARGET$U_HOME/.bashrc"
+  fi
+  chown -R "$U_UID:$U_GID" "$TARGET$U_HOME/.config" "$TARGET$U_HOME/.bashrc"
+fi
+
+# --- packages & services the archinstall run may have missed --------------
+if [ -x "$TARGET/usr/bin/pacman" ] && command -v arch-chroot >/dev/null 2>&1; then
+  echo "Checking installed packages ..."
+
+  # the hygiene scripts need these
+  arch-chroot "$TARGET" pacman -S --noconfirm --needed libnotify playerctl || \
+    echo "sleepos-enroll: pacman failed (no network?) — install libnotify and playerctl later" >&2
+
+  # no desktop at all? install Plasma + SDDM
+  if [ ! -f "$TARGET/usr/share/wayland-sessions/plasma.desktop" ]; then
+    echo "No KDE Plasma in the target — installing it ..."
+    arch-chroot "$TARGET" pacman -S --noconfirm --needed \
+      plasma-meta sddm konsole dolphin spectacle xdg-desktop-portal-kde || \
+      echo "sleepos-enroll: could not install Plasma — do it later with pacman" >&2
+  fi
+
+  arch-chroot "$TARGET" systemctl enable sddm >/dev/null 2>&1 || \
+    systemctl --root="$TARGET" enable sddm || true
+
+  # archinstall's default hostname
+  if [ -r "$TARGET/etc/hostname" ] && [ "$(cat "$TARGET/etc/hostname")" = "archlinux" ]; then
+    echo sleepos > "$TARGET/etc/hostname"
+    echo "hostname: archlinux → sleepos"
+  fi
+fi
+
+echo "Done. Unmount $TARGET and reboot into the installed system."

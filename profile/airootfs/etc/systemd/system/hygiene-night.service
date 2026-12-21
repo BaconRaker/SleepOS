@@ -1,0 +1,7 @@
+[Unit]
+Description=SleepOS night check
+After=graphical.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/hygiene-night

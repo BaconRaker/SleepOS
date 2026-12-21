@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Install SleepOS
+Comment=Guided installer (archinstall) — timezone, keyboard, locale, disk, user
+Exec=konsole -e sudo -n /usr/bin/archinstall
+Icon=system-software-install
+Terminal=false
+Categories=System;

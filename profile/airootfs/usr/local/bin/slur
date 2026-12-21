@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# SleepOS — slur_mode: honest error messages.
+# Prints one of a few snarky lines. Usage: slur [extra text]
+
+set -u
+
+LINES=(
+  "womp womp."
+  "did u expect it would work or not"
+  "u suck at typing or maybe revise before u type something"
+  "wow u can actually type. congrats. now back to work, chop chop"
+  "hey dyslexic dumbass, did u expect it to do it this time?"
+  "no no. baby mode. think about what you just did."
+  "read it again. slowly."
+  "that's not a command, that's a cry for help."
+  "are you sure you can type? genuinely asking."
+)
+
+pick="${LINES[$((RANDOM % ${#LINES[@]}))]}"
+if [ $# -gt 0 ]; then
+  printf 'sleepos: %s — %s\n' "$pick" "$*" >&2
+else
+  printf 'sleepos: %s\n' "$pick" >&2
+fi

@@ -1,0 +1,4 @@
+out/
+work/
+*.qcow2
+*.part-*

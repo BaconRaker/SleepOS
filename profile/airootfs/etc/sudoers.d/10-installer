@@ -1,0 +1,3 @@
+# SleepOS live image: the live user has no password and is root-equivalent.
+# (live only — the installed system gets the normal, empty sudoers)
+sleepy ALL=(ALL) NOPASSWD: ALL

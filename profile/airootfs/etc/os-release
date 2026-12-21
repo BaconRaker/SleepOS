@@ -1,0 +1,11 @@
+NAME="SleepOS"
+PRETTY_NAME="SleepOS"
+ID=sleepos
+ID_LIKE=arch
+BUILD_ID=rolling
+ANSI_COLOR="38;2;230;228;255"
+HOME_URL="https://example.invalid/"
+DOCUMENTATION_URL="https://wiki.archlinux.org/"
+SUPPORT_URL="https://example.invalid/"
+BUG_REPORT_URL="https://example.invalid/"
+LOGO=sleepos

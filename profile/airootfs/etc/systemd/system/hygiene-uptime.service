@@ -1,0 +1,6 @@
+[Unit]
+Description=SleepOS uptime break reminder
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/hygiene-uptime
