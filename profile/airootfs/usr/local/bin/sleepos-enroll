@@ -73,12 +73,33 @@ if [ -n "${U_NAME:-}" ] && [ -d "$TARGET$U_HOME" ]; then
     printf '\n# SleepOS — show sleepfetch in interactive shells\nif [[ $- == *i* ]] && [[ -x /usr/local/bin/sleepfetch ]]; then\n  sleepfetch\nfi\n' \
       >> "$TARGET$U_HOME/.bashrc"
   fi
+
+  # Plasma keyboard layout, derived from the target's console keymap
+  if [ -r "$TARGET/etc/vconsole.conf" ]; then
+    km=$(sed -n 's/^KEYMAP=//p' "$TARGET/etc/vconsole.conf" | tr -d '"' | head -n1)
+    case "$km" in
+      uk*) lay=gb ;;
+      "")  lay="" ;;
+      *)   lay=$(printf '%s' "$km" | cut -c1-2) ;;
+    esac
+    if [ -n "$lay" ]; then
+      mkdir -p "$TARGET$U_HOME/.config"
+      printf '[Layout]\nLayoutList=%s\nUse=true\n' "$lay" > "$TARGET$U_HOME/.config/kxkbrc"
+      echo "Plasma keyboard layout: $lay (from KEYMAP=$km)"
+    fi
+  fi
+
   chown -R "$U_UID:$U_GID" "$TARGET$U_HOME/.config" "$TARGET$U_HOME/.bashrc"
 fi
 
 # --- packages & services the archinstall run may have missed --------------
 if [ -x "$TARGET/usr/bin/pacman" ] && command -v arch-chroot >/dev/null 2>&1; then
   echo "Checking installed packages ..."
+
+  # the target needs DNS for pacman
+  if [ ! -s "$TARGET/etc/resolv.conf" ] && [ -s /etc/resolv.conf ]; then
+    cp /etc/resolv.conf "$TARGET/etc/resolv.conf"
+  fi
 
   # the hygiene scripts need these
   arch-chroot "$TARGET" pacman -S --noconfirm --needed libnotify playerctl mpv || \

@@ -65,6 +65,7 @@ SLUR_MODE=1          # 1 = honest error messages, 0 = boring ones
 ASMR_PROMPT=1        # 1 = ask "are you actually awake?" before sleeping
 ASMR_DIR=/usr/share/sleepos/asmr   # folder with ASMR audio for asmr-play
 ASMR_AUTOPLAY=1      # 1 = start asmr-play after you answer "yes, I'm awake"
+RECHECK_MIN=30       # after "yes I'm awake", ask again in this many minutes
 BED_TARGET=01:00     # the bedtime the morning check measures against
 SLEEP_LOG=/var/log/sleepos-sleep.log
 ASMR_LIST=/etc/sleepos/asmr.txt

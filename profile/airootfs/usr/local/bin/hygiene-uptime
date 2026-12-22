@@ -10,6 +10,9 @@ CONF=/etc/hygiene.conf
 
 # shellcheck disable=SC1091
 . /usr/local/lib/sleepos/ui.sh 2>/dev/null || true
+if ! command -v sleepos_say >/dev/null 2>&1; then
+  sleepos_say() { echo "SleepOS: $1"; }
+fi
 
 up=$(awk '{print int($1)}' /proc/uptime)
 days=$(( up / 86400 ))

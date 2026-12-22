@@ -12,7 +12,8 @@ set -u
 CONF=/etc/hygiene.conf
 [ -r "$CONF" ] && . "$CONF"
 : "${SLEEP_LOG:=/var/log/sleepos-sleep.log}"
-: "${BED_TARGET:=01:00}"
+: "${NIGHT_START:=1}"
+BED_TARGET=${BED_TARGET:-$(printf '%02d:00' "$NIGHT_START")}
 
 STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/sleepos"
 STATE_FILE="$STATE_DIR/last-sleep"

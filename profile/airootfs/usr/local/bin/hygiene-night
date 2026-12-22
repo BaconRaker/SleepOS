@@ -22,9 +22,13 @@ CONF=/etc/hygiene.conf
 : "${ASMR_DIR:=/usr/share/sleepos/asmr}"
 : "${ASMR_AUTOPLAY:=1}"
 : "${SLEEP_LOG:=/var/log/sleepos-sleep.log}"
+: "${RECHECK_MIN:=30}"          # after "yes I'm awake", come back in this many minutes
 
 # shellcheck disable=SC1091
 . /usr/local/lib/sleepos/ui.sh 2>/dev/null || true
+if ! command -v sleepos_say >/dev/null 2>&1; then
+  sleepos_say() { echo "SleepOS: $1"; }
+fi
 
 hour=$((10#$(date +%H)))
 if [ "$hour" -ge "$NIGHT_END" ] || [ "$hour" -lt "$NIGHT_START" ]; then
@@ -69,6 +73,11 @@ if [ "$playing" = 1 ]; then
       if [ "$ASMR_AUTOPLAY" = "1" ] && command -v asmr-play >/dev/null 2>&1; then
         sleepos_ui_init
         ui_spawn asmr-play >/dev/null 2>&1 || true
+      fi
+      # come back in RECHECK_MIN minutes — maybe this time you'll be asleep
+      if command -v systemd-run >/dev/null 2>&1; then
+        systemd-run --quiet --collect --on-active="${RECHECK_MIN}min" \
+          --unit=sleepos-night-recheck /usr/local/bin/hygiene-night >/dev/null 2>&1 || true
       fi
       exit 0
     fi
