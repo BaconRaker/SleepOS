@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+# SleepOS — skip tonight's 1 AM check once (like "caffeine", but for sleep).
+#
+#   sleepos-caffeine            turn tonight's check off
+#   sleepos-caffeine --off      turn it back on
+#   sleepos-caffeine --status   is it on or off?
+#
+# The flag lives in /run, so it resets by itself on the next reboot.
+
+set -u
+FLAG=/run/sleepos-caffeine
+
+say() {
+  if command -v notify-send >/dev/null 2>&1; then
+    notify-send -a SleepOS "SleepOS" "$1" 2>/dev/null
+  fi
+  echo "SleepOS: $1"
+}
+
+case "${1:-}" in
+  --off)
+    rm -f "$FLAG"
+    say "Tonight's 1 AM check is back on. Sleep well."
+    exit 0
+    ;;
+  --status)
+    if [ -e "$FLAG" ]; then
+      echo "SleepOS: tonight's 1 AM check is OFF"
+    else
+      echo "SleepOS: tonight's 1 AM check is ON"
+    fi
+    exit 0
+    ;;
+  "" )
+    touch "$FLAG"
+    say "Tonight's 1 AM check is off. Stay up, but not too long."
+    exit 0
+    ;;
+  *)
+    echo "usage: sleepos-caffeine [--off|--status]" >&2
+    exit 2
+    ;;
+esac

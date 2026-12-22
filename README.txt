@@ -16,6 +16,8 @@ WHAT'S IN THE BOX
   "Are you actually awake?" (10 s, kdialog). Answer yes -> water/toilet advice
   + a random ASMR suggestion, and asmr-play starts a track. No answer ->
   "Good night." and it suspends. The bedtime is written to the sleep log.
+* "Stay Up Tonight" - sleepos-caffeine (in the app menu as well) skips the 1 AM
+  check for tonight; the flag in /run resets on reboot. --off / --status.
 * "The morning check" - at login after you slept: "Good morning. Bed at 01:07
   (7 min past your 01:00 target). Slept about 6 h 20 m."
 * asmr-play       - plays a random track from /usr/share/sleepos/asmr or

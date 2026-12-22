@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Stay Up Tonight
+Comment=Skip tonight's 1 AM sleep check (sleepos-caffeine)
+Exec=sleepos-caffeine
+Icon=sleepos
+Terminal=false
+Categories=Utility;

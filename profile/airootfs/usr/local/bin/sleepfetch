@@ -29,6 +29,10 @@ host="${HOSTNAME:-$(cat /etc/hostname 2>/dev/null || echo '?')}"
 os_name="SleepOS"
 [ -r /etc/os-release ] && . /etc/os-release 2>/dev/null && os_name="${PRETTY_NAME:-$NAME}"
 
+version=""
+[ -r /etc/sleepos-release ] && . /etc/sleepos-release 2>/dev/null && version="${VERSION:-}"
+[ -n "$version" ] && os_name="$os_name $version"
+
 kernel=$(uname -r)
 uptime_s=$(awk '{print int($1)}' /proc/uptime 2>/dev/null || echo 0)
 up_d=$(( uptime_s / 86400 )); up_h=$(( (uptime_s % 86400) / 3600 )); up_m=$(( (uptime_s % 3600) / 60 ))

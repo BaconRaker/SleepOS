@@ -50,6 +50,13 @@ install -Dm644 /usr/share/sleepos/asmr/README.txt    "$TARGET/usr/share/sleepos/
 install -Dm644 /usr/share/sleepos/wallpaper.png      "$TARGET/usr/share/sleepos/wallpaper.png"
 install -Dm644 /usr/share/sleepos/logo.svg           "$TARGET/usr/share/sleepos/logo.svg"
 install -Dm755 /usr/local/bin/sleepfetch             "$TARGET/usr/local/bin/sleepfetch"
+install -Dm755 /usr/local/bin/sleepos-caffeine       "$TARGET/usr/local/bin/sleepos-caffeine"
+install -Dm644 /etc/sleepos-release                  "$TARGET/etc/sleepos-release"
+install -Dm644 /usr/share/icons/hicolor/scalable/apps/sleepos.svg \
+                                                     "$TARGET/usr/share/icons/hicolor/scalable/apps/sleepos.svg"
+for _d in sleepos-asmr sleepos-caffeine sleepos-fetch; do
+  install -Dm644 "/usr/share/applications/$_d.desktop" "$TARGET/usr/share/applications/$_d.desktop"
+done
 install -Dm644 /etc/motd                             "$TARGET/etc/motd"
 install -Dm644 /etc/issue                            "$TARGET/etc/issue"
 install -Dm644 /etc/os-release                       "$TARGET/etc/os-release"

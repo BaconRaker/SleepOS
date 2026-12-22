@@ -35,6 +35,11 @@ if [ "$hour" -ge "$NIGHT_END" ] || [ "$hour" -lt "$NIGHT_START" ]; then
   exit 0
 fi
 
+# sleepos-caffeine: skip tonight's check
+if [ -e /run/sleepos-caffeine ]; then
+  exit 0
+fi
+
 say() { sleepos_say "$1"; }
 
 asmr_hint() {

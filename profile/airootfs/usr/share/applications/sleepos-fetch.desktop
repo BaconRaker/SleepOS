@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=SleepOS Info
+Comment=SleepOS system info (sleepfetch)
+Exec=konsole --hold -e /usr/local/bin/sleepfetch
+Icon=sleepos
+Terminal=false
+Categories=System;

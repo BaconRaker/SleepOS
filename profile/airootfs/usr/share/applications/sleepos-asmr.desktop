@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=SleepOS ASMR
+Comment=Play a random ASMR track
+Exec=asmr-play
+Icon=sleepos
+Terminal=false
+Categories=AudioVideo;Audio;
