@@ -1,10 +1,14 @@
 #!/usr/bin/env bash
 # SleepOS — the night check.
-# Runs from hygiene-night.timer. Inside the night window:
+# Runs from hygiene-night.timer (as root). Inside the night window:
 #   - detects whether media is playing (MPRIS via playerctl)
 #   - waits for the track to finish (or GRACE seconds)
 #   - asks "are you actually asleep?" (kdialog, 10 s timeout)
 #   - says good night, then suspends (or powers off)
+#
+# Notifications / dialogs are shown in the logged-in user's session
+# (this script runs as root from a system service, so it borrows the
+# first user's Wayland + D-Bus session).
 
 set -u
 CONF=/etc/hygiene.conf
@@ -22,9 +26,30 @@ if [ "$hour" -ge "$NIGHT_END" ] || [ "$hour" -lt "$NIGHT_START" ]; then
   exit 0
 fi
 
+# --- GUI as the logged-in user (we are root) -----------------------------
+ui_run() {
+  local bus uid user wd
+  bus=""
+  for b in /run/user/*/bus; do
+    [ -S "$b" ] || continue
+    bus=$b; break
+  done
+  [ -n "$bus" ] || return 1
+  uid=${bus#/run/user/}; uid=${uid%/bus}
+  user=$(getent passwd "$uid" 2>/dev/null | cut -d: -f1)
+  [ -n "$user" ] || return 1
+  wd=$(basename "$(ls /run/user/"$uid"/wayland-* 2>/dev/null | head -n1)" 2>/dev/null)
+  runuser -u "$user" -- env \
+    XDG_RUNTIME_DIR="/run/user/$uid" \
+    DBUS_SESSION_BUS_ADDRESS="unix:path=$bus" \
+    ${wd:+WAYLAND_DISPLAY="$wd"} \
+    "$@"
+}
+
 say() {
   if command -v notify-send >/dev/null 2>&1; then
-    notify-send -u critical -a SleepOS "SleepOS" "$1" 2>/dev/null
+    ui_run notify-send -u critical -a SleepOS "SleepOS" "$1" 2>/dev/null || \
+      notify-send -u critical -a SleepOS "SleepOS" "$1" 2>/dev/null
   fi
   echo "SleepOS: $1"
 }
@@ -58,7 +83,7 @@ if [ "$playing" = 1 ]; then
 
   # "are you actually asleep?" — 10 second window
   if [ "$ASMR_PROMPT" = "1" ] && command -v kdialog >/dev/null 2>&1; then
-    if kdialog --title "SleepOS" --yesno "Are you actually awake?\n\n(10 seconds to answer)" --timeout 10 2>/dev/null; then
+    if ui_run kdialog --title "SleepOS" --yesno "Are you actually awake?\n\n(10 seconds to answer)" --timeout 10 2>/dev/null; then
       hint=$(asmr_hint)
       say "Well — maybe this isn't working. Grab some water, go to the toilet, then back to the ASMR. Otherwise your sleep hygiene gets worse.${hint:+ Next: $hint}"
       exit 0

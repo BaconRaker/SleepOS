@@ -1,9 +1,11 @@
 # SleepOS — slur_mode shell integration.
 # Enabled with SLUR_MODE=1 in /etc/hygiene.conf (or export SLUR_MODE=1).
 
+# only read SLUR_MODE (don't source the whole conf into every shell)
 if [ -r /etc/hygiene.conf ]; then
-  # shellcheck disable=SC1091
-  . /etc/hygiene.conf 2>/dev/null
+  _slur=$(sed -n 's/^SLUR_MODE=\([01]\).*/\1/p' /etc/hygiene.conf | tail -n1)
+  [ -n "$_slur" ] && SLUR_MODE="$_slur"
+  unset _slur
 fi
 : "${SLUR_MODE:=0}"
 
