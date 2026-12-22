@@ -1,39 +1,19 @@
 #!/usr/bin/env bash
 # SleepOS — the grind check.
 # Runs hourly (as root). If the machine has been up for GRIND_DAYS without
-# a break, tell the logged-in user.
-# Notifications are shown in the user's session (this script runs as root).
+# a break, tell the logged-in user (in their session — we run as root).
 
 set -u
 CONF=/etc/hygiene.conf
 [ -r "$CONF" ] && . "$CONF"
 : "${GRIND_DAYS:=5}"
 
-# --- GUI as the logged-in user (we are root) -----------------------------
-ui_run() {
-  local bus uid user
-  for b in /run/user/*/bus; do
-    [ -S "$b" ] || continue
-    bus=$b; break
-  done
-  [ -n "${bus:-}" ] || return 1
-  uid=${bus#/run/user/}; uid=${uid%/bus}
-  user=$(getent passwd "$uid" 2>/dev/null | cut -d: -f1)
-  [ -n "$user" ] || return 1
-  runuser -u "$user" -- env \
-    XDG_RUNTIME_DIR="/run/user/$uid" \
-    DBUS_SESSION_BUS_ADDRESS="unix:path=$bus" \
-    "$@"
-}
+# shellcheck disable=SC1091
+. /usr/local/lib/sleepos/ui.sh 2>/dev/null || true
 
 up=$(awk '{print int($1)}' /proc/uptime)
 days=$(( up / 86400 ))
 if [ "$days" -ge "$GRIND_DAYS" ]; then
   unit=days; [ "$days" -eq 1 ] && unit=day
-  msg="This PC has been running for ${days} ${unit} straight. Take a break — it's rest mode time."
-  if command -v notify-send >/dev/null 2>&1; then
-    ui_run notify-send -u critical -a SleepOS "SleepOS" "$msg" 2>/dev/null || \
-      notify-send -u critical -a SleepOS "SleepOS" "$msg" 2>/dev/null
-  fi
-  echo "SleepOS: $msg"
+  sleepos_say "This PC has been running for ${days} ${unit} straight. Take a break — it's rest mode time."
 fi

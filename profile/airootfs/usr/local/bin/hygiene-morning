@@ -1,0 +1,60 @@
+#!/usr/bin/env bash
+# SleepOS — the morning check.
+# Runs at login (from /etc/xdg/autostart). Reads the bedtime from
+# /var/log/sleepos-sleep.log, works out how long you slept, and tells you:
+#
+#   Good morning. Bed at 01:07 (7 min past your 01:00 target).
+#   Slept about 6 h 20 m.
+#
+# The result is saved to ~/.local/state/sleepos/last-sleep (sleepfetch reads it).
+
+set -u
+CONF=/etc/hygiene.conf
+[ -r "$CONF" ] && . "$CONF"
+: "${SLEEP_LOG:=/var/log/sleepos-sleep.log}"
+: "${BED_TARGET:=01:00}"
+
+STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/sleepos"
+STATE_FILE="$STATE_DIR/last-sleep"
+
+[ -r "$SLEEP_LOG" ] || exit 0
+
+last=$(awk '$1 == "sleep" { t = $2 } END { print t }' "$SLEEP_LOG" 2>/dev/null)
+[ -n "${last:-}" ] || exit 0
+
+now=$(date +%s)
+dur=$(( now - last ))
+
+# only "right after waking": between 20 minutes and 16 hours
+[ "$dur" -ge 1200 ] || exit 0
+[ "$dur" -le 57600 ] || exit 0
+
+# already reported this bedtime?
+if [ -r "$STATE_FILE" ] && [ "$(cut -d' ' -f1 "$STATE_FILE")" = "$last" ]; then
+  exit 0
+fi
+
+h=$(( dur / 3600 ))
+m=$(( (dur % 3600) / 60 ))
+bed=$(date -d "@$last" +%H:%M)
+
+bed_min=$(( 10#${bed%:*} * 60 + 10#${bed#*:} ))
+tgt_min=$(( 10#${BED_TARGET%:*} * 60 + 10#${BED_TARGET#*:} ))
+late=$(( (bed_min - tgt_min + 1440) % 1440 ))
+if [ "$late" -eq 0 ]; then
+  when="right on your $BED_TARGET target"
+elif [ "$late" -le 720 ]; then
+  when="$late min past your $BED_TARGET target"
+else
+  when="$(( 1440 - late )) min before your $BED_TARGET target"
+fi
+
+msg="Good morning. Bed at $bed ($when). Slept about ${h} h ${m} m."
+
+if command -v notify-send >/dev/null 2>&1; then
+  notify-send -u normal -a SleepOS "SleepOS" "$msg" 2>/dev/null
+fi
+echo "SleepOS: $msg"
+
+mkdir -p "$STATE_DIR"
+printf '%s %s\n' "$last" "$dur" > "$STATE_FILE"

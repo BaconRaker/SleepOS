@@ -24,6 +24,8 @@ An Arch-based Linux distro with one opinion: your computer should look after you
 | | |
 |---|---|
 | 🌙 **The 1 AM check** | At 01:00, if nothing is playing: *"It's 01:00 — time to sleep."* and 60 s later it suspends. If music is playing: *"Nice music — finish this track, then I'm turning off."* After the track it asks *"Are you actually awake?"* (10 s). Yes → water/toilet advice + a random ASMR suggestion. No answer → **"Good night."** and it suspends. |
+| 🌅 **The morning check** | At login after you slept: *"Good morning. Bed at 01:07 (7 min past your 01:00 target). Slept about 6 h 20 m."* Bedtimes go to `/var/log/sleepos-sleep.log`, the last night shows up in sleepfetch. |
+| 🎧 **asmr-play** | Plays a random track from `/usr/share/sleepos/asmr/` or `~/.local/share/sleepos/asmr/` (mp3/ogg/opus/flac/wav/m4a). When you answer *"Are you actually awake?"* with yes, SleepOS starts one for you. |
 | ⏳ **The grind check** | Hourly. If the PC has been up 5+ days, it tells you to take a break. |
 | 💬 **slur_mode** | Honest error messages instead of `an unexpected error has occurred`:<br>`sl` → *"sleepos: womp womp. — command not found: sl"*<br>`rm -rf /` → *"sleepos: no no. baby mode. sudo privileges: none."* (refused, nothing deleted) |
 | 🌌 **sleepfetch** | Your own fetch: moon ASCII art + system info + **"Sleep at 01:00:00 CET"**. |
@@ -61,6 +63,10 @@ GRIND_DAYS=5         # days of uptime before the break reminder
 MAX_MEDIA_WAIT=600   # max seconds to wait for a playing track to finish
 SLUR_MODE=1          # 1 = honest error messages, 0 = boring ones
 ASMR_PROMPT=1        # 1 = ask "are you actually awake?" before sleeping
+ASMR_DIR=/usr/share/sleepos/asmr   # folder with ASMR audio for asmr-play
+ASMR_AUTOPLAY=1      # 1 = start asmr-play after you answer "yes, I'm awake"
+BED_TARGET=01:00     # the bedtime the morning check measures against
+SLEEP_LOG=/var/log/sleepos-sleep.log
 ASMR_LIST=/etc/sleepos/asmr.txt
 ```
 

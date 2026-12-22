@@ -14,7 +14,12 @@ WHAT'S IN THE BOX
   sleep." and 60 s later it suspends/powers off. If music is playing: "Nice
   music - finish this track, then I'm turning off."  After the track it asks
   "Are you actually awake?" (10 s, kdialog). Answer yes -> water/toilet advice
-  + a random ASMR suggestion. No answer -> "Good night." and it suspends.
+  + a random ASMR suggestion, and asmr-play starts a track. No answer ->
+  "Good night." and it suspends. The bedtime is written to the sleep log.
+* "The morning check" - at login after you slept: "Good morning. Bed at 01:07
+  (7 min past your 01:00 target). Slept about 6 h 20 m."
+* asmr-play       - plays a random track from /usr/share/sleepos/asmr or
+  ~/.local/share/sleepos/asmr (mp3/ogg/opus/flac/wav/m4a; needs mpv).
 * "The grind check" - hourly; if the PC has been up for 5+ days it tells you
   to take a break.
 * slur_mode        - honest error messages. Unknown command? "sleepos: womp
@@ -115,6 +120,13 @@ After installing + sleepos-enroll, boot the disk instead (drop -cdrom and
 AFTER INSTALLING - DAILY USE
 ----------------------------
 * sleepfetch runs in every Konsole and shows the next sleep check.
+* Add your own ASMR audio: drop .mp3/.ogg/.opus/.flac into
+      ~/.local/share/sleepos/asmr/     (or the system-wide
+      /usr/share/sleepos/asmr/ with sudo)
+  then:  asmr-play            (random track)
+         asmr-play --list     (what it found)
+         asmr-play --stop     (stop)
+* Morning check by hand:  /usr/local/bin/hygiene-morning
 * Check the timers:  systemctl list-timers | grep hygiene
 * Manual test:      NIGHT_START=0 NIGHT_END=24 GRACE=1 ACTION=true /usr/local/bin/hygiene-night
 * Type a command that doesn't exist -> see slur_mode answer:
@@ -135,6 +147,10 @@ Edit with:  sudo nano /etc/hygiene.conf   (changes apply on the next run)
     SLUR_MODE=1          1 = honest error messages, 0 = normal boring ones
     ASMR_PROMPT=1        1 = ask "are you actually awake?" before sleeping
     ASMR_LIST=/etc/sleepos/asmr.txt   list of ASMR suggestions to print
+    ASMR_DIR=/usr/share/sleepos/asmr  folder with ASMR audio for asmr-play
+    ASMR_AUTOPLAY=1      1 = start asmr-play after you answer "yes, I'm awake"
+    BED_TARGET=01:00     the bedtime the morning check measures against
+    SLEEP_LOG=/var/log/sleepos-sleep.log   bedtime log
 
 Turn everything off:
     sudo systemctl disable --now hygiene-night.timer hygiene-uptime.timer
@@ -163,13 +179,18 @@ only the user you create in the installer.
 WHAT IS WHERE (live / image)
 ----------------------------
     /usr/local/bin/hygiene-night      1 AM check
+    /usr/local/bin/hygiene-morning    morning check (autostart at login)
     /usr/local/bin/hygiene-uptime     grind check
+    /usr/local/bin/asmr-play          play a random ASMR track
     /usr/local/bin/sleepos-enroll     copy everything into an installed system
     /usr/local/bin/sleepfetch         system info + art
     /usr/local/bin/slur               the honest error lines
+    /usr/local/lib/sleepos/ui.sh      helper: show GUI as the logged-in user
     /etc/hygiene.conf                 settings
     /etc/sleepos/asmr.txt             ASMR suggestion list
+    /usr/share/sleepos/asmr/          ASMR audio folder (drop files here)
     /etc/systemd/system/hygiene-*.{service,timer}
+    /etc/xdg/autostart/sleepos-morning.desktop
     /usr/share/sleepos/               wallpaper.png, logo.svg
 
 READ ALSO

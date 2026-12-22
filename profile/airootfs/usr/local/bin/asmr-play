@@ -1,0 +1,61 @@
+#!/usr/bin/env bash
+# SleepOS — play a random ASMR track from the SleepOS ASMR folders.
+#
+#   asmr-play            play a random track
+#   asmr-play --list     list the tracks it found
+#   asmr-play --stop     stop playback
+#
+# Drop .mp3/.ogg/.opus/.flac/.wav/.m4a files into
+#   /usr/share/sleepos/asmr        (system-wide)
+#   ~/.local/share/sleepos/asmr    (just you)
+
+set -u
+CONF=/etc/hygiene.conf
+[ -r "$CONF" ] && . "$CONF"
+: "${ASMR_DIR:=/usr/share/sleepos/asmr}"
+
+HOME_DIR="${HOME:-$(getent passwd "$(id -u)" | cut -d: -f6)}"
+USER_DIR="$HOME_DIR/.local/share/sleepos/asmr"
+
+files=()
+for d in "$ASMR_DIR" "$USER_DIR"; do
+  [ -d "$d" ] || continue
+  while IFS= read -r -d '' f; do
+    files+=("$f")
+  done < <(
+    find "$d" -maxdepth 1 -type f \( \
+      -iname '*.mp3' -o -iname '*.ogg' -o -iname '*.oga' -o -iname '*.opus' \
+      -o -iname '*.flac' -o -iname '*.wav' -o -iname '*.m4a' \) -print0 2>/dev/null
+  )
+done
+
+case "${1:-}" in
+  -l|--list)
+    if [ "${#files[@]}" -eq 0 ]; then
+      echo "(no ASMR files found)"
+    else
+      printf '%s\n' "${files[@]}"
+    fi
+    exit 0
+    ;;
+  -s|--stop)
+    pkill -f 'mpv.*sleepos/asmr' 2>/dev/null || true
+    exit 0
+    ;;
+esac
+
+if [ "${#files[@]}" -eq 0 ]; then
+  echo "sleepos-asmr: no audio files found." >&2
+  echo "  drop .mp3/.ogg/.opus/.flac/.wav into $ASMR_DIR or $USER_DIR" >&2
+  exit 1
+fi
+
+pick="${files[$((RANDOM % ${#files[@]}))]}"
+echo "SleepOS ASMR: $(basename "$pick")"
+
+if command -v mpv >/dev/null 2>&1; then
+  exec mpv --no-video --really-quiet "$pick"
+else
+  echo "sleepos-asmr: mpv is not installed (sudo pacman -S mpv)" >&2
+  exit 1
+fi

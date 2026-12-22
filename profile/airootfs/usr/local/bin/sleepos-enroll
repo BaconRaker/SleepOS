@@ -37,8 +37,14 @@ install -Dm755 /usr/local/bin/slur                   "$TARGET/usr/local/bin/slur
 install -Dm644 /etc/profile.d/sleepos-slur.sh        "$TARGET/etc/profile.d/sleepos-slur.sh"
 install -Dm644 /etc/bash.bashrc                      "$TARGET/etc/bash.bashrc"
 
-# --- ASMR list -----------------------------------------------------------
+# --- ASMR list + player + morning check ----------------------------------
 install -Dm644 /etc/sleepos/asmr.txt                 "$TARGET/etc/sleepos/asmr.txt"
+install -Dm644 /usr/local/lib/sleepos/ui.sh          "$TARGET/usr/local/lib/sleepos/ui.sh"
+install -Dm755 /usr/local/bin/asmr-play              "$TARGET/usr/local/bin/asmr-play"
+install -Dm755 /usr/local/bin/hygiene-morning        "$TARGET/usr/local/bin/hygiene-morning"
+install -Dm644 /etc/xdg/autostart/sleepos-morning.desktop \
+                                                     "$TARGET/etc/xdg/autostart/sleepos-morning.desktop"
+install -Dm644 /usr/share/sleepos/asmr/README.txt    "$TARGET/usr/share/sleepos/asmr/README.txt"
 
 # --- branding / art / fetch ---------------------------------------------
 install -Dm644 /usr/share/sleepos/wallpaper.png      "$TARGET/usr/share/sleepos/wallpaper.png"
@@ -75,8 +81,8 @@ if [ -x "$TARGET/usr/bin/pacman" ] && command -v arch-chroot >/dev/null 2>&1; th
   echo "Checking installed packages ..."
 
   # the hygiene scripts need these
-  arch-chroot "$TARGET" pacman -S --noconfirm --needed libnotify playerctl || \
-    echo "sleepos-enroll: pacman failed (no network?) — install libnotify and playerctl later" >&2
+  arch-chroot "$TARGET" pacman -S --noconfirm --needed libnotify playerctl mpv || \
+    echo "sleepos-enroll: pacman failed (no network?) — install libnotify, playerctl and mpv later" >&2
 
   # no desktop at all? install Plasma + SDDM
   if [ ! -f "$TARGET/usr/share/wayland-sessions/plasma.desktop" ]; then
