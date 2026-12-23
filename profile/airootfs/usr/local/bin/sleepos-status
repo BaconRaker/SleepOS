@@ -1,0 +1,77 @@
+#!/usr/bin/env bash
+# SleepOS — what is the sleep coach doing right now?
+# One screen: version, timers, tonight's state, last sleep, settings.
+
+set -u
+CONF=/etc/hygiene.conf
+[ -r "$CONF" ] && . "$CONF"
+: "${NIGHT_START:=1}"
+: "${NIGHT_END:=6}"
+: "${GRACE:=60}"
+: "${ACTION:=suspend}"
+: "${RECHECK_MIN:=30}"
+: "${BED_TARGET:=}"
+: "${SLEEP_LOG:=/var/log/sleepos-sleep.log}"
+: "${ASMR_AUTOPLAY:=1}"
+: "${INHIBIT_CHECK:=1}"
+
+BOLD=$'\033[1m'; C=$'\033[1;36m'; W=$'\033[1;37m'; R=$'\033[0m'
+h() { printf '\n%s%s%s\n' "$C" "$1" "$R"; }
+row() { printf '  %s%-12s%s %s\n' "$C" "$1" "$R" "$2"; }
+
+h "SleepOS status"
+if [ -r /etc/sleepos-release ]; then
+  # shellcheck disable=SC1091
+  . /etc/sleepos-release 2>/dev/null
+  row "version" "${VERSION:-?}"
+fi
+
+h "Timers"
+if command -v systemctl >/dev/null 2>&1; then
+  for t in hygiene-night.timer hygiene-uptime.timer; do
+    st=$(systemctl is-active "$t" 2>/dev/null || true)
+    en=$(systemctl is-enabled "$t" 2>/dev/null || true)
+    nx=$(systemctl show -p NextElapseUSecRealtime --value "$t" 2>/dev/null | cut -d. -f1)
+    printf '  %-22s %s/%s  next %s\n' "$t" "${st:-unknown}" "${en:-unknown}" "${nx:--}"
+  done
+else
+  echo "  systemctl not found"
+fi
+
+h "Tonight"
+if [ -e /run/sleepos-caffeine ]; then
+  row "1 AM check" "OFF tonight (sleepos-caffeine)"
+else
+  row "1 AM check" "ON  (${NIGHT_START}:00 – ${NIGHT_END}:00, ${GRACE}s grace, then ${ACTION})"
+fi
+if [ "$INHIBIT_CHECK" = "1" ] && command -v systemd-inhibit >/dev/null 2>&1; then
+  who=$(systemd-inhibit --list --no-pager --no-legend 2>/dev/null \
+        | awk '$NF == "block" && /sleep|shutdown/ { print $1; exit }')
+  row "sleep block" "${who:-none}"
+else
+  row "sleep block" "(check off)"
+fi
+row "recheck" "${RECHECK_MIN} min after '30 more minutes'"
+row "ASMR" "$( [ "$ASMR_AUTOPLAY" = "1" ] && echo on || echo off )"
+
+h "Last sleep"
+STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/sleepos"
+if [ -r "$STATE_DIR/last-sleep" ]; then
+  read -r _bed _dur < "$STATE_DIR/last-sleep" 2>/dev/null || true
+  if [ -n "${_dur:-}" ]; then
+    row "slept" "$(( _dur / 3600 )) h $(( (_dur % 3600) / 60 )) m  (bed $(date -d "@$_bed" +%H:%M), up $(date -d "@$(( _bed + _dur ))" +%H:%M))"
+  fi
+  if [ -r "$STATE_DIR/sleep.log" ]; then
+    _wk=$(( $(date +%s) - 7 * 86400 ))
+    _a=$(awk -v w="$_wk" '$2 >= w { s += $3; n++ } END { if (n > 0) printf "%d", s / n }' "$STATE_DIR/sleep.log" 2>/dev/null)
+    [ -n "${_a:-}" ] && [ "$_a" -gt 0 ] && row "7-day avg" "$(( _a / 3600 )) h $(( (_a % 3600) / 60 )) m"
+  fi
+else
+  echo "  no sleep recorded yet — sleep once and log in again"
+fi
+
+h "Settings"
+row "target bed" "${BED_TARGET:-$(printf '%02d:00' "$NIGHT_START")}"
+row "log file" "$SLEEP_LOG"
+row "config" "/etc/hygiene.conf"
+printf '\n'

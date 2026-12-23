@@ -73,11 +73,19 @@ info=(
 [ -n "${batt:-}" ] && info+=("${C}Battery ${R} ${W}${batt}%${R}")
 
 # last night's sleep (written by hygiene-morning)
-state="${XDG_STATE_HOME:-$HOME/.local/state}/sleepos/last-sleep"
+state_dir="${XDG_STATE_HOME:-$HOME/.local/state}/sleepos"
+state="$state_dir/last-sleep"
 if [ -r "$state" ]; then
   read -r _bed _dur < "$state" 2>/dev/null || true
   if [ -n "${_dur:-}" ]; then
-    info+=("${C}Slept   ${R} ${W}$(( _dur / 3600 ))h $(( (_dur % 3600) / 60 ))m${R}")
+    _slept="$(( _dur / 3600 ))h $(( (_dur % 3600) / 60 ))m"
+    _avg=""
+    if [ -r "$state_dir/sleep.log" ]; then
+      _wk=$(( $(date +%s) - 7 * 86400 ))
+      _a=$(awk -v w="$_wk" '$2 >= w { s += $3; n++ } END { if (n > 0) printf "%d", s / n }' "$state_dir/sleep.log" 2>/dev/null)
+      [ -n "${_a:-}" ] && [ "$_a" -gt 0 ] && _avg="$(( _a / 3600 ))h $(( (_a % 3600) / 60 ))m"
+    fi
+    info+=("${C}Slept   ${R} ${W}${_slept}${_avg:+  ·  7d avg ${_avg}}${R}")
   fi
 fi
 

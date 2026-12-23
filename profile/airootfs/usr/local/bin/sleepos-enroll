@@ -51,6 +51,7 @@ install -Dm644 /usr/share/sleepos/wallpaper.png      "$TARGET/usr/share/sleepos/
 install -Dm644 /usr/share/sleepos/logo.svg           "$TARGET/usr/share/sleepos/logo.svg"
 install -Dm755 /usr/local/bin/sleepfetch             "$TARGET/usr/local/bin/sleepfetch"
 install -Dm755 /usr/local/bin/sleepos-caffeine       "$TARGET/usr/local/bin/sleepos-caffeine"
+install -Dm755 /usr/local/bin/sleepos-status         "$TARGET/usr/local/bin/sleepos-status"
 install -Dm644 /etc/sleepos-release                  "$TARGET/etc/sleepos-release"
 install -Dm644 /usr/share/icons/hicolor/scalable/apps/sleepos.svg \
                                                      "$TARGET/usr/share/icons/hicolor/scalable/apps/sleepos.svg"

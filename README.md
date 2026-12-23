@@ -11,7 +11,7 @@ An Arch-based Linux distro with one opinion: your computer should look after you
 [![License: PolyForm Noncommercial](https://img.shields.io/badge/license-PolyForm%20Noncommercial%201.0.0-6f5bd8)](LICENSE)
 [![Base: Arch Linux](https://img.shields.io/badge/base-Arch%20Linux-1793d1?logo=archlinux&logoColor=white)](https://archlinux.org)
 [![Desktop: KDE Plasma 6](https://img.shields.io/badge/desktop-KDE%20Plasma%206-1d99f3?logo=kde&logoColor=white)](https://kde.org/plasma-desktop/)
-[![Version](https://img.shields.io/badge/version-2026.12.23-8f7ae8)](../../releases)
+[![Version](https://img.shields.io/badge/version-2026.12.24-8f7ae8)](../../releases)
 
 <img src="art/wallpaper.png" alt="SleepOS wallpaper" width="720">
 
@@ -33,6 +33,8 @@ Because defaults are the product. Everything in SleepOS could be assembled on st
 | 🌅 **The morning check** | At login after you slept: *"Good morning. Bed at 01:07 (7 min past your 01:00 target). Slept about 6 h 20 m."* Bedtimes go to `/var/log/sleepos-sleep.log`, the last night shows up in sleepfetch. |
 | 🎧 **asmr-play** | Plays a random track from `/usr/share/sleepos/asmr/` or `~/.local/share/sleepos/asmr/` (mp3/ogg/opus/flac/wav/m4a). When you answer *"Are you actually awake?"* with yes, SleepOS starts one for you. |
 | ☕ **Stay Up Tonight** | `sleepos-caffeine` (also in the app menu) skips tonight's 1 AM check — resets on reboot. `--off` / `--status`. |
+| 📊 **sleepos-status** | One screen: version, timers and their next run, tonight's state, any sleep block, last sleep with 7-day average, settings. |
+| 📈 **7-day average** | The morning check and sleepfetch show `7d avg 6h 45m` from the sleep history (`~/.local/state/sleepos/sleep.log`). |
 | 🖥️ **App menu entries** | *SleepOS Info* (sleepfetch), *SleepOS ASMR*, *Stay Up Tonight* — all with the crescent-moon icon |
 | ⏳ **The grind check** | Hourly. If the PC has been up 5+ days, it tells you to take a break. |
 | 💬 **slur_mode** | Honest error messages instead of `an unexpected error has occurred`:<br>`sl` → *"sleepos: womp womp. — command not found: sl"*<br>`rm -rf /` → *"sleepos: no no. baby mode. sudo privileges: none."* (refused, nothing deleted) |

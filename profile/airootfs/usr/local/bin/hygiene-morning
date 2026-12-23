@@ -17,6 +17,7 @@ BED_TARGET=${BED_TARGET:-$(printf '%02d:00' "$NIGHT_START")}
 
 STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/sleepos"
 STATE_FILE="$STATE_DIR/last-sleep"
+HISTORY="$STATE_DIR/sleep.log"     # <date> <bed_epoch> <duration_seconds>
 
 [ -r "$SLEEP_LOG" ] || exit 0
 
@@ -52,10 +53,20 @@ fi
 
 msg="Good morning. Bed at $bed ($when). Slept about ${h} h ${m} m."
 
+# keep a history for the 7-day average
+mkdir -p "$STATE_DIR"
+if ! grep -qs " $last " "$HISTORY" 2>/dev/null; then
+  printf '%s %s %s\n' "$(date -d "@$last" +%F)" "$last" "$dur" >> "$HISTORY"
+fi
+week_ago=$(( now - 7 * 86400 ))
+avg=$(awk -v w="$week_ago" '$2 >= w { s += $3; n++ } END { if (n > 0) printf "%d", s / n }' "$HISTORY" 2>/dev/null)
+if [ -n "${avg:-}" ] && [ "$avg" -gt 0 ]; then
+  msg="$msg 7-day average: $(( avg / 3600 )) h $(( (avg % 3600) / 60 )) m."
+fi
+
 if command -v notify-send >/dev/null 2>&1; then
   notify-send -u normal -a SleepOS "SleepOS" "$msg" 2>/dev/null
 fi
 echo "SleepOS: $msg"
 
-mkdir -p "$STATE_DIR"
 printf '%s %s\n' "$last" "$dur" > "$STATE_FILE"

@@ -30,6 +30,7 @@ file_permissions=(
   ["/usr/local/bin/hygiene-morning"]="0:0:755"
   ["/usr/local/bin/asmr-play"]="0:0:755"
   ["/usr/local/bin/sleepos-caffeine"]="0:0:755"
+  ["/usr/local/bin/sleepos-status"]="0:0:755"
   ["/home/sleepy"]="1000:1000:750"
   ["/etc/sudoers.d/10-installer"]="0:0:440"
 )

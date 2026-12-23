@@ -132,6 +132,10 @@ AFTER INSTALLING - DAILY USE
          asmr-play --list     (what it found)
          asmr-play --stop     (stop)
 * Morning check by hand:  /usr/local/bin/hygiene-morning
+* What is going on right now:  sleepos-status
+  (version, timers, tonight's state, sleep block, last sleep + 7-day average,
+  settings)
+* sleepfetch shows "Slept 6h 20m · 7d avg 6h 45m" from the sleep history.
 * Check the timers:  systemctl list-timers | grep hygiene
 * Manual test:      NIGHT_START=0 NIGHT_END=24 GRACE=1 ACTION=true /usr/local/bin/hygiene-night
 * Type a command that doesn't exist -> see slur_mode answer:
@@ -190,6 +194,7 @@ WHAT IS WHERE (live / image)
     /usr/local/bin/hygiene-uptime     grind check
     /usr/local/bin/asmr-play          play a random ASMR track
     /usr/local/bin/sleepos-enroll     copy everything into an installed system
+    /usr/local/bin/sleepos-status     what is SleepOS doing right now
     /usr/local/bin/sleepfetch         system info + art
     /usr/local/bin/slur               the honest error lines
     /usr/local/lib/sleepos/ui.sh      helper: show GUI as the logged-in user
