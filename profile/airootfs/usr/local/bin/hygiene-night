@@ -2,8 +2,11 @@
 # SleepOS — the night check.
 # Runs from hygiene-night.timer (as root). Inside the night window:
 #   - detects whether media is playing (MPRIS via playerctl)
-#   - waits for the track to finish (or GRACE seconds)
-#   - asks "are you actually asleep?" (kdialog, 10 s timeout)
+#   - waits for the track to finish, then asks "Still up?"  (10 s)
+#     [Sleep now] / [30 more minutes] — timeout = sleep
+#   - if nothing is playing: "It's 01:00 — time to sleep." with a
+#     GRACE-second window — [Sleep now] / [Wait, I'm awake]
+#   - if something holds a sleep block (systemd-inhibit), postpone the check
 #   - says good night, logs the bedtime, then suspends (or powers off)
 #
 # Notifications / dialogs are shown in the logged-in user's session
@@ -22,7 +25,8 @@ CONF=/etc/hygiene.conf
 : "${ASMR_DIR:=/usr/share/sleepos/asmr}"
 : "${ASMR_AUTOPLAY:=1}"
 : "${SLEEP_LOG:=/var/log/sleepos-sleep.log}"
-: "${RECHECK_MIN:=30}"          # after "yes I'm awake", come back in this many minutes
+: "${RECHECK_MIN:=30}"          # after "30 more minutes" / inhibited, come back in this many minutes
+: "${INHIBIT_CHECK:=1}"         # respect systemd-inhibit sleep/shutdown blocks
 
 # shellcheck disable=SC1091
 . /usr/local/lib/sleepos/ui.sh 2>/dev/null || true
@@ -49,6 +53,34 @@ asmr_hint() {
   printf '%s' "${_list[$((RANDOM % ${#_list[@]}))]}"
 }
 
+schedule_recheck() {
+  if command -v systemd-run >/dev/null 2>&1; then
+    systemd-run --quiet --collect --on-active="${RECHECK_MIN}min" \
+      --unit=sleepos-night-recheck /usr/local/bin/hygiene-night >/dev/null 2>&1 || true
+  fi
+}
+
+# "30 more minutes" — advice + ASMR + come back later
+stay_up() {
+  hint=$(asmr_hint)
+  say "Well — maybe this isn't working. Grab some water, go to the toilet, then back to the ASMR. Otherwise your sleep hygiene gets worse.${hint:+ Next: $hint}"
+  sleep 1
+  if [ "$ASMR_AUTOPLAY" = "1" ] && command -v asmr-play >/dev/null 2>&1; then
+    sleepos_ui_init
+    ui_spawn asmr-play >/dev/null 2>&1 || true
+  fi
+  schedule_recheck
+  exit 0
+}
+
+# who is blocking sleep right now? (downloads, videos, backups, ...)
+blocking_what() {
+  [ "$INHIBIT_CHECK" = "1" ] || return 0
+  command -v systemd-inhibit >/dev/null 2>&1 || return 0
+  systemd-inhibit --list --no-pager --no-legend 2>/dev/null \
+    | awk '$NF == "block" && /sleep|shutdown/ { print $1; exit }'
+}
+
 playing=0
 wait=0
 if command -v playerctl >/dev/null 2>&1; then
@@ -69,27 +101,38 @@ fi
 if [ "$playing" = 1 ]; then
   sleep "$wait" 2>/dev/null || sleep "$GRACE"
 
-  # "are you actually asleep?" — 10 second window
+  # "Still up?" — a choice, not a test (if the dialog is on screen you're awake)
   if [ "$ASMR_PROMPT" = "1" ] && command -v kdialog >/dev/null 2>&1; then
-    if ui_run kdialog --title "SleepOS" --yesno "Are you actually awake?\n\n(10 seconds to answer)" --timeout 10 2>/dev/null; then
-      hint=$(asmr_hint)
-      say "Well — maybe this isn't working. Grab some water, go to the toilet, then back to the ASMR. Otherwise your sleep hygiene gets worse.${hint:+ Next: $hint}"
-      sleep 1
-      if [ "$ASMR_AUTOPLAY" = "1" ] && command -v asmr-play >/dev/null 2>&1; then
-        sleepos_ui_init
-        ui_spawn asmr-play >/dev/null 2>&1 || true
-      fi
-      # come back in RECHECK_MIN minutes — maybe this time you'll be asleep
-      if command -v systemd-run >/dev/null 2>&1; then
-        systemd-run --quiet --collect --on-active="${RECHECK_MIN}min" \
-          --unit=sleepos-night-recheck /usr/local/bin/hygiene-night >/dev/null 2>&1 || true
-      fi
-      exit 0
+    if ui_run kdialog --title "SleepOS" \
+         --yes-label "30 more minutes" --no-label "Sleep now" \
+         --yesno "Still up?\n\nThe track's done — sleeping in 10 s." \
+         --timeout 10 2>/dev/null; then
+      stay_up
     fi
   fi
 else
-  say "It's ${hour}:00 — time to sleep. Turning off in ${GRACE}s."
-  sleep "$GRACE"
+  if [ "$ASMR_PROMPT" = "1" ] && command -v kdialog >/dev/null 2>&1; then
+    # countdown you can cancel
+    if ui_run kdialog --title "SleepOS" \
+         --yes-label "Wait, I'm awake" --no-label "Sleep now" \
+         --yesno "It's ${hour}:00 — time to sleep.\n\nSleeping in ${GRACE} s." \
+         --timeout "$GRACE" 2>/dev/null; then
+      say "Fine — I'll come back in ${RECHECK_MIN} minutes."
+      schedule_recheck
+      exit 0
+    fi
+  else
+    say "It's ${hour}:00 — time to sleep. Turning off in ${GRACE}s."
+    sleep "$GRACE"
+  fi
+fi
+
+# something holding a sleep block? (downloads, videos, ...) — come back later
+who=$(blocking_what)
+if [ -n "$who" ]; then
+  say "Something is holding the PC awake ($who) — I'll ask again in ${RECHECK_MIN} minutes."
+  schedule_recheck
+  exit 0
 fi
 
 say "Good night."

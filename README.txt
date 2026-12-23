@@ -11,11 +11,14 @@ WHAT'S IN THE BOX
 -----------------
 * KDE Plasma 6 (Wayland) desktop
 * "The 1 AM check"  - at 01:00, if nothing is playing: "It's 01:00 - time to
-  sleep." and 60 s later it suspends/powers off. If music is playing: "Nice
-  music - finish this track, then I'm turning off."  After the track it asks
-  "Are you actually awake?" (10 s, kdialog). Answer yes -> water/toilet advice
-  + a random ASMR suggestion, and asmr-play starts a track. No answer ->
-  "Good night." and it suspends. The bedtime is written to the sleep log.
+  sleep. Sleeping in 60 s." with [Sleep now] / [Wait, I'm awake] (60 s
+  timeout = sleep). If music is playing: "Nice music - finish this track,
+  then I'm turning off." When the track ends it asks "Still up?" (10 s) with
+  [Sleep now] / [30 more minutes] - timeout = sleep. "30 more minutes" gives
+  water/toilet advice, a random ASMR suggestion, starts asmr-play and comes
+  back in 30 minutes. Before suspending it checks systemd-inhibit: if
+  something holds a sleep/shutdown block (downloads, video, backups), it says
+  so and comes back in 30 minutes. The bedtime goes to the sleep log.
 * "Stay Up Tonight" - sleepos-caffeine (in the app menu as well) skips the 1 AM
   check for tonight; the flag in /run resets on reboot. --off / --status.
 * "The morning check" - at login after you slept: "Good morning. Bed at 01:07
@@ -152,6 +155,7 @@ Edit with:  sudo nano /etc/hygiene.conf   (changes apply on the next run)
     ASMR_DIR=/usr/share/sleepos/asmr  folder with ASMR audio for asmr-play
     ASMR_AUTOPLAY=1      1 = start asmr-play after you answer "yes, I'm awake"
     RECHECK_MIN=30       after "yes, I'm awake" ask again in this many minutes
+    INHIBIT_CHECK=1      1 = respect systemd-inhibit sleep/shutdown blocks
     BED_TARGET=01:00     the bedtime the morning check measures against
     SLEEP_LOG=/var/log/sleepos-sleep.log   bedtime log
 
