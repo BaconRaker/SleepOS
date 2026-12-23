@@ -19,6 +19,14 @@ An Arch-based Linux distro with one opinion: your computer should look after you
 
 ---
 
+## Screenshots
+
+<a href="art/screenshot-desktop.png"><img src="art/screenshot-desktop.png" alt="SleepOS live desktop with sleepfetch in Konsole" width="720"></a>
+
+<a href="art/screenshot-wallpaper.png"><img src="art/screenshot-wallpaper.png" alt="SleepOS wallpaper" width="720"></a>
+
+---
+
 ## Why a distro and not a script?
 
 Because defaults are the product. Everything in SleepOS could be assembled on stock Arch from the wiki in an evening — and nobody does. The distro ships with the bedtime check already on, a wallpaper that's dark for a reason, honest error messages, and one human-readable file (`/etc/hygiene.conf`) to change any of it. Turn the timers off and it's just Arch with a moon.
