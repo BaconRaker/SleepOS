@@ -57,7 +57,7 @@ else
 fi
 
 say "Desktop"
-for d in sleepos-asmr sleepos-caffeine sleepos-fetch; do
+for d in sleepos-asmr sleepos-caffeine sleepos-fetch sleepos-status; do
   if have "/usr/share/applications/$d.desktop"; then ok "desktop $d"; else bad "desktop $d"; fi
 done
 if have /usr/share/icons/hicolor/scalable/apps/sleepos.svg; then ok "icon sleepos.svg"; else bad "icon sleepos.svg"; fi

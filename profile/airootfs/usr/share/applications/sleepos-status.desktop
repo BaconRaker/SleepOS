@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=SleepOS Status
+Comment=What is the sleep coach doing right now? (sleepos-status)
+Exec=konsole --hold -e /usr/local/bin/sleepos-status
+Icon=sleepos
+Terminal=false
+Categories=System;Utility;
