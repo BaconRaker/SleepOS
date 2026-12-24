@@ -133,6 +133,7 @@ AFTER INSTALLING - DAILY USE
          asmr-play --stop     (stop)
 * Morning check by hand:  /usr/local/bin/hygiene-morning
 * What is going on right now:  sleepos-status
+* Everything okay? (checks timers, session, helpers, log, ASMR):  sleepos-doctor
   (version, timers, tonight's state, sleep block, last sleep + 7-day average,
   settings)
 * sleepfetch shows "Slept 6h 20m · 7d avg 6h 45m" from the sleep history.

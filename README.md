@@ -41,6 +41,7 @@ Because defaults are the product. Everything in SleepOS could be assembled on st
 | 🌅 **The morning check** | At login after you slept: *"Good morning. Bed at 01:07 (7 min past your 01:00 target). Slept about 6 h 20 m."* Bedtimes go to `/var/log/sleepos-sleep.log`, the last night shows up in sleepfetch. |
 | 🎧 **asmr-play** | Plays a random track from `/usr/share/sleepos/asmr/` or `~/.local/share/sleepos/asmr/` (mp3/ogg/opus/flac/wav/m4a). When you answer *"Are you actually awake?"* with yes, SleepOS starts one for you. |
 | ☕ **Stay Up Tonight** | `sleepos-caffeine` (also in the app menu) skips tonight's 1 AM check — resets on reboot. `--off` / `--status`. |
+| 🩺 **sleepos-doctor** | "Is everything okay?" — checks timers, session reachability, helpers (kdialog, playerctl, notify-send, mpv), ASMR folder, sleep log and caffeine in one list with ✓/✗ and a hint for each problem. |
 | 📊 **sleepos-status** | One screen: version, timers and their next run, tonight's state, any sleep block, last sleep with 7-day average, settings. |
 | 📈 **7-day average** | The morning check and sleepfetch show `7d avg 6h 45m` from the sleep history (`~/.local/state/sleepos/sleep.log`); `sleepos-status` draws it as an ASCII bar graph (█ = 25 min, full bar = 10 h). |
 | 🖥️ **App menu entries** | *SleepOS Info* (sleepfetch), *SleepOS Status* (`sleepos-status`), *SleepOS ASMR*, *Stay Up Tonight* — all with the crescent-moon icon |

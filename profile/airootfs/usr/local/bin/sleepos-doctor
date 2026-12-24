@@ -1,0 +1,118 @@
+#!/usr/bin/env bash
+# SleepOS — doctor.  "Is everything okay?" in one command.
+#
+# Run as the normal user:   sleepos-doctor
+# It checks the running system (timers, session, helpers, log, ASMR folder)
+# and prints ✓ / ✗ per item with a hint for anything broken.
+
+set -u
+CONF=/etc/hygiene.conf
+# shellcheck disable=SC1090
+[ -r "$CONF" ] && . "$CONF"
+: "${ASMR_DIR:=/usr/share/sleepos/asmr}"
+: "${SLEEP_LOG:=/var/log/sleepos-sleep.log}"
+
+C=$'\033[1;36m'; G=$'\033[32m'; RD=$'\033[31m'; Y=$'\033[33m'; R=$'\033[0m'
+ok=0; bad=0; warn=0
+tick() { ok=$((ok+1));   printf '  %s✓%s %s\n' "$G" "$R" "$1"; }
+cross() { bad=$((bad+1)); printf '  %s✗%s %s\n' "$RD" "$R" "$1"; [ -n "${2:-}" ] && printf '      %shint:%s %s\n' "$Y" "$R" "$2"; }
+note() { warn=$((warn+1)); printf '  %s–%s %s%s\n' "$Y" "$R" "$1"; [ -n "${2:-}" ] && printf '      %s%s%s\n' "$Y" "$2" "$R"; }
+
+printf '\n%sSleepOS doctor%s\n' "$C" "$R"
+
+# --- version -------------------------------------------------------------
+if [ -r /etc/sleepos-release ]; then
+  # shellcheck disable=SC1091
+  v=$(. /etc/sleepos-release 2>/dev/null && printf '%s' "${VERSION:-}")
+  [ -n "$v" ] && tick "version $v" || cross "/etc/sleepos-release has no VERSION"
+else
+  cross "/etc/sleepos-release missing" "this is not a SleepOS system (or a very old one)"
+fi
+
+# --- config --------------------------------------------------------------
+if [ -r "$CONF" ]; then
+  if bash -n "$CONF" 2>/dev/null; then tick "/etc/hygiene.conf parses"; else cross "/etc/hygiene.conf has a syntax error" "fix or reinstall: it's sourced by the scripts"; fi
+else
+  cross "/etc/hygiene.conf missing" "reinstall sleepos files or copy it back"
+fi
+
+# --- timers --------------------------------------------------------------
+if command -v systemctl >/dev/null 2>&1; then
+  if systemctl is-enabled hygiene-night.timer >/dev/null 2>&1; then
+    tick "hygiene-night.timer enabled"
+  else
+    cross "hygiene-night.timer not enabled" "sudo systemctl enable --now hygiene-night.timer"
+  fi
+  if systemctl is-active hygiene-night.timer >/dev/null 2>&1; then
+    tick "hygiene-night.timer active"
+  else
+    cross "hygiene-night.timer not active" "sudo systemctl start hygiene-night.timer"
+  fi
+else
+  note "systemctl missing — cannot check timers"
+fi
+
+# --- the session (can notifications/dialogs reach you?) ------------------
+# shellcheck disable=SC1091
+. /usr/local/lib/sleepos/ui.sh 2>/dev/null || true
+if command -v sleepos_ui_init >/dev/null 2>&1 && sleepos_ui_init; then
+  tick "session reachable: $UI_USER (uid $UI_UID${UI_WD:+, $UI_WD})"
+else
+  cross "no graphical session found" "log in to Plasma; notifications/dialogs go to the first user session"
+fi
+
+# --- helper programs -----------------------------------------------------
+for p in notify-send kdialog playerctl mpv; do
+  if command -v "$p" >/dev/null 2>&1; then tick "$p"; else cross "$p missing" "sudo pacman -S $p"; fi
+done
+
+# --- ASMR folder ---------------------------------------------------------
+count=0
+for d in "$ASMR_DIR" "${XDG_DATA_HOME:-$HOME/.local/share}/sleepos/asmr"; do
+  [ -d "$d" ] || continue
+  n=$(find "$d" -maxdepth 1 -type f \( -iname '*.mp3' -o -iname '*.ogg' -o -iname '*.opus' -o -iname '*.flac' -o -iname '*.wav' -o -iname '*.m4a' \) 2>/dev/null | wc -l)
+  count=$(( count + n ))
+done
+if [ "$count" -gt 0 ]; then
+  tick "ASMR audio: $count track(s)"
+else
+  note "ASMR audio: 0 tracks — asmr-play has nothing to play" "drop .mp3/.ogg/.flac files into $ASMR_DIR or ~/.local/share/sleepos/asmr"
+fi
+
+# --- sleep log -----------------------------------------------------------
+if [ -r "$SLEEP_LOG" ]; then
+  n=$(awk '$1 == "sleep" { c++ } END { print c + 0 }' "$SLEEP_LOG" 2>/dev/null)
+  tick "sleep log readable ($n night(s))"
+else
+  note "sleep log not readable yet ($SLEEP_LOG)" "normal before the first night check; root creates it"
+fi
+
+# --- state ---------------------------------------------------------------
+STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/sleepos"
+if [ -r "$STATE_DIR/last-sleep" ]; then
+  tick "state: last-sleep present"
+elif [ -r "$STATE_DIR/sleep.log" ]; then
+  tick "state: sleep history present"
+else
+  note "no sleep state yet" "appears after the first morning check"
+fi
+
+# --- caffeine ------------------------------------------------------------
+if [ -e /run/sleepos-caffeine ]; then
+  note "Stay Up Tonight: ON — tonight's check is skipped" "sleepos-caffeine --off to re-enable"
+else
+  tick "Stay Up Tonight: off (check runs tonight)"
+fi
+
+# --- sleep block ---------------------------------------------------------
+who=$(systemd-inhibit --list --no-pager --no-legend 2>/dev/null \
+      | awk '$NF == "block" && /sleep|shutdown/ { print $1; exit }')
+if [ -n "$who" ]; then
+  note "sleep block active: $who" "the check will postpone while this holds"
+else
+  tick "sleep block: none"
+fi
+
+printf '\n  %s%d ok%s, %s%d problem(s)%s, %s%d note(s)%s\n\n' \
+  "$G" "$ok" "$R" "$RD" "$bad" "$R" "$Y" "$warn" "$R"
+[ "$bad" -eq 0 ]

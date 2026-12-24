@@ -21,7 +21,7 @@ have()  { [ -f "$ROOT$1" ]; }
 exe()   { [ -f "$ROOT$1" ] && { [ -n "$ROOT" ] || [ -x "$ROOT$1" ]; }; }
 
 say "Files & permissions"
-for b in sleepfetch asmr-play sleepos-enroll sleepos-caffeine sleepos-status \
+for b in sleepfetch asmr-play sleepos-enroll sleepos-caffeine sleepos-status sleepos-doctor \
          hygiene-night hygiene-morning hygiene-uptime; do
   if exe "/usr/local/bin/$b"; then ok "bin $b"
   else bad "bin $b ($([ -f "$ROOT/usr/local/bin/$b" ] && echo 'not executable' || echo missing))"; fi
