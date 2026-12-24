@@ -137,7 +137,11 @@ AFTER INSTALLING - DAILY USE
   settings)
 * sleepfetch shows "Slept 6h 20m · 7d avg 6h 45m" from the sleep history.
 * Check the timers:  systemctl list-timers | grep hygiene
-* Manual test:      NIGHT_START=0 NIGHT_END=24 GRACE=1 ACTION=true /usr/local/bin/hygiene-night
+* Manual test:      edit the window in /etc/hygiene.conf first (env vars are
+                    overridden by the file), then run the script:
+                    sudo sed -i 's/^NIGHT_START=.*/NIGHT_START=0/; s/^NIGHT_END=.*/NIGHT_END=24/; s/^GRACE=.*/GRACE=5/; s/^ACTION=.*/ACTION=true/' /etc/hygiene.conf
+                    sudo /usr/local/bin/hygiene-night
+                    (reboot to undo, or set the values back)
 * Type a command that doesn't exist -> see slur_mode answer:
       sl
 * Try rm -rf /  -> refused with a slur line and nothing deleted.
