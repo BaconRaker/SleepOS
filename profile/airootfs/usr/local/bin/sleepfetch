@@ -27,9 +27,11 @@ user=$(id -un 2>/dev/null || echo "${USER:-?}")
 host="${HOSTNAME:-$(cat /etc/hostname 2>/dev/null || echo '?')}"
 
 os_name="SleepOS"
+# shellcheck disable=SC1091
 [ -r /etc/os-release ] && . /etc/os-release 2>/dev/null && os_name="${PRETTY_NAME:-$NAME}"
 
 version=""
+# shellcheck disable=SC1091
 [ -r /etc/sleepos-release ] && . /etc/sleepos-release 2>/dev/null && version="${VERSION:-}"
 [ -n "$version" ] && os_name="$os_name $version"
 

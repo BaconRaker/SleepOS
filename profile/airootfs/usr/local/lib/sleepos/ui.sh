@@ -1,3 +1,4 @@
+# shellcheck shell=bash
 # SleepOS — GUI helpers for root-run scripts (services / timers).
 # Finds the first logged-in user with a session bus and runs commands as them,
 # with the right XDG_RUNTIME_DIR / D-Bus / Wayland env.
@@ -17,7 +18,11 @@ sleepos_ui_init() {
   UI_UID=${UI_UID%/bus}
   UI_USER=$(getent passwd "$UI_UID" 2>/dev/null | cut -d: -f1)
   [ -n "$UI_USER" ] || return 1
-  UI_WD=$(basename "$(ls /run/user/"$UI_UID"/wayland-* 2>/dev/null | head -n1)" 2>/dev/null)
+  for w in /run/user/"$UI_UID"/wayland-*; do
+    [ -S "$w" ] || continue
+    UI_WD=${w##*/}
+    break
+  done
   return 0
 }
 

@@ -1,3 +1,4 @@
+# shellcheck shell=bash
 # SleepOS — slur_mode shell integration.
 # Enabled with SLUR_MODE=1 in /etc/hygiene.conf (or export SLUR_MODE=1).
 
@@ -31,9 +32,10 @@ rm() {
 
   if [ "$recursive" = 1 ] && [ "$force" = 1 ]; then
     for arg in "$@"; do
+      # shellcheck disable=SC2088  # the literal "~" is the point
       case "$arg" in
         -*) continue ;;
-        /|"~"|"~/")
+        /|'~'|'~/')
           if [ "$SLUR_MODE" = "1" ] && [ -x /usr/local/bin/slur ]; then
             /usr/local/bin/slur "no no. baby mode. sudo privileges: none."
           else
@@ -43,7 +45,7 @@ rm() {
           ;;
         /*|~/*)
           # a top-level directory, e.g. /home or ~/Documents but not /tmp/foo
-          if [ "$(dirname "$arg")" = "/" ] || [ "$(dirname "$arg")" = "~" ]; then
+          if [ "$(dirname "$arg")" = "/" ] || [ "$(dirname "$arg")" = '~' ]; then
             if [ "$SLUR_MODE" = "1" ] && [ -x /usr/local/bin/slur ]; then
               /usr/local/bin/slur "think about what you are about to delete: $arg"
             else

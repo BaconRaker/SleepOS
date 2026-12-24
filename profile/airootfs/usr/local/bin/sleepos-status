@@ -4,6 +4,7 @@
 
 set -u
 CONF=/etc/hygiene.conf
+# shellcheck disable=SC1090
 [ -r "$CONF" ] && . "$CONF"
 : "${NIGHT_START:=1}"
 : "${NIGHT_END:=6}"
@@ -15,7 +16,7 @@ CONF=/etc/hygiene.conf
 : "${ASMR_AUTOPLAY:=1}"
 : "${INHIBIT_CHECK:=1}"
 
-BOLD=$'\033[1m'; C=$'\033[1;36m'; W=$'\033[1;37m'; R=$'\033[0m'
+C=$'\033[1;36m'; R=$'\033[0m'
 h() { printf '\n%s%s%s\n' "$C" "$1" "$R"; }
 row() { printf '  %s%-12s%s %s\n' "$C" "$1" "$R" "$2"; }
 

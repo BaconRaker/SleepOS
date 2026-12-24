@@ -11,6 +11,7 @@
 
 set -u
 CONF=/etc/hygiene.conf
+# shellcheck disable=SC1090
 [ -r "$CONF" ] && . "$CONF"
 : "${ASMR_DIR:=/usr/share/sleepos/asmr}"
 
