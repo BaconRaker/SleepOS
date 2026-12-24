@@ -55,6 +55,33 @@ fi
 row "recheck" "${RECHECK_MIN} min after '30 more minutes'"
 row "ASMR" "$( [ "$ASMR_AUTOPLAY" = "1" ] && echo on || echo off )"
 
+week_graph() {
+  local hist="$STATE_DIR/sleep.log" i j d dur n bar label any=0
+  [ -r "$hist" ] || return 1
+  for i in 6 5 4 3 2 1 0; do
+    d=$(date -d "-$i day" +%F)
+    dur=$(awk -v d="$d" '$1 == d { v = $3 } END { print v + 0 }' "$hist")
+    [ "$dur" -gt 0 ] && any=1
+  done
+  [ "$any" = 1 ] || return 1
+  printf '\n%s7-day sleep%s  (█ = 25 min, full bar = 10 h)\n' "$C" "$R"
+  for i in 6 5 4 3 2 1 0; do
+    d=$(date -d "-$i day" +%F)
+    dur=$(awk -v d="$d" '$1 == d { v = $3 } END { print v + 0 }' "$hist")
+    n=$(( dur * 24 / 36000 )); [ "$n" -gt 24 ] && n=24
+    bar=""
+    for ((j = 0; j < 24; j++)); do
+      if [ "$j" -lt "$n" ]; then bar+="█"; else bar+="░"; fi
+    done
+    if [ "$i" = 0 ]; then label="today"; else label=$(date -d "-$i day" +%a); fi
+    if [ "$dur" -gt 0 ]; then
+      printf '  %-5s  %s  %dh %02dm\n' "$label" "$bar" $(( dur / 3600 )) $(( (dur % 3600) / 60 ))
+    else
+      printf '  %-5s  %s  —\n' "$label" "$bar"
+    fi
+  done
+}
+
 h "Last sleep"
 STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/sleepos"
 if [ -r "$STATE_DIR/last-sleep" ]; then
@@ -70,6 +97,7 @@ if [ -r "$STATE_DIR/last-sleep" ]; then
 else
   echo "  no sleep recorded yet — sleep once and log in again"
 fi
+week_graph || true
 
 h "Settings"
 row "target bed" "${BED_TARGET:-$(printf '%02d:00' "$NIGHT_START")}"
