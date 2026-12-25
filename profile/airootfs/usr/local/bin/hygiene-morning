@@ -63,6 +63,13 @@ week_ago=$(( now - 7 * 86400 ))
 avg=$(awk -v w="$week_ago" '$2 >= w { s += $3; n++ } END { if (n > 0) printf "%d", s / n }' "$HISTORY" 2>/dev/null)
 if [ -n "${avg:-}" ] && [ "$avg" -gt 0 ]; then
   msg="$msg 7-day average: $(( avg / 3600 )) h $(( (avg % 3600) / 60 )) m."
+  if [ "$avg" -lt 21600 ]; then
+    msg="$msg Short nights lately — go easy on yourself today."
+  else
+    msg="$msg Welcome back."
+  fi
+else
+  msg="$msg Welcome back."
 fi
 
 if command -v notify-send >/dev/null 2>&1; then

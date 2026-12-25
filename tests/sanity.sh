@@ -33,6 +33,7 @@ if have /etc/hygiene.conf; then
   if bash -n "$ROOT/etc/hygiene.conf" 2>/dev/null; then ok "/etc/hygiene.conf parses"; else bad "/etc/hygiene.conf syntax error"; fi
 else bad "/etc/hygiene.conf missing"; fi
 if have /etc/sleepos/asmr.txt; then ok "/etc/sleepos/asmr.txt"; else bad "/etc/sleepos/asmr.txt missing"; fi
+if have /etc/sleepos/nightlines.txt; then ok "/etc/sleepos/nightlines.txt"; else bad "/etc/sleepos/nightlines.txt missing"; fi
 if have /etc/sleepos-release; then
   # shellcheck disable=SC1091
   v=$(. "$ROOT/etc/sleepos-release" 2>/dev/null && printf '%s' "${VERSION:-}")

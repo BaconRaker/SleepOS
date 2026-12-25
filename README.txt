@@ -133,6 +133,7 @@ AFTER INSTALLING - DAILY USE
          asmr-play --stop     (stop)
 * Morning check by hand:  /usr/local/bin/hygiene-morning
 * What is going on right now:  sleepos-status
+* Kind lines at night live in /etc/sleepos/nightlines.txt (one per line)
 * Everything okay? (checks timers, session, helpers, log, ASMR):  sleepos-doctor
   (version, timers, tonight's state, sleep block, last sleep + 7-day average,
   settings)
@@ -167,6 +168,10 @@ Edit with:  sudo nano /etc/hygiene.conf   (changes apply on the next run)
     INHIBIT_CHECK=1      1 = respect systemd-inhibit sleep/shutdown blocks
     BED_TARGET=01:00     the bedtime the morning check measures against
     SLEEP_LOG=/var/log/sleepos-sleep.log   bedtime log
+    NIGHTLINES=/etc/sleepos/nightlines.txt  kind lines for the dialog + good night
+    COMPANY=0            1 = quiet "you're still up, that's fine, I'm here" while
+                         sleepos-caffeine is on (max 2x per night)
+    WIND_DOWN=0          1 = gentle notice an hour before NIGHT_START
 
 Turn everything off:
     sudo systemctl disable --now hygiene-night.timer hygiene-uptime.timer

@@ -1,0 +1,17 @@
+# SleepOS — night lines.
+# One per line, # lines are comments. Used by the 1 AM check: one of these is
+# shown under the "time to sleep" dialog, and one is said as good night.
+# Add your own — keep them short and kind.
+
+still up? I'll be here tomorrow too.
+nothing out here is worth losing tomorrow for.
+the night will still be here tomorrow.
+one more page won't remember you; tomorrow will.
+I noticed you're up. no lecture — just noticing.
+the moon's doing its shift; you can hand over now.
+you've done enough for one day.
+tabs can wait until morning.
+your pillow isn't going to wait forever.
+it's fine. just close the lid.
+sleep isn't wasted time.
+tomorrow-you says good night.

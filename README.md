@@ -11,7 +11,7 @@ An Arch-based Linux distro with one opinion: your computer should look after you
 [![License: PolyForm Noncommercial](https://img.shields.io/badge/license-PolyForm%20Noncommercial%201.0.0-6f5bd8)](LICENSE)
 [![Base: Arch Linux](https://img.shields.io/badge/base-Arch%20Linux-1793d1?logo=archlinux&logoColor=white)](https://archlinux.org)
 [![Desktop: KDE Plasma 6](https://img.shields.io/badge/desktop-KDE%20Plasma%206-1d99f3?logo=kde&logoColor=white)](https://kde.org/plasma-desktop/)
-[![Version](https://img.shields.io/badge/version-2026.12.24-8f7ae8)](../../releases)
+[![Version](https://img.shields.io/badge/version-2026.12.25-8f7ae8)](../../releases)
 
 <img src="art/wallpaper.png" alt="SleepOS wallpaper" width="720">
 
@@ -42,6 +42,9 @@ Because defaults are the product. Everything in SleepOS could be assembled on st
 | 🎧 **asmr-play** | Plays a random track from `/usr/share/sleepos/asmr/` or `~/.local/share/sleepos/asmr/` (mp3/ogg/opus/flac/wav/m4a). When you answer *"Are you actually awake?"* with yes, SleepOS starts one for you. |
 | ☕ **Stay Up Tonight** | `sleepos-caffeine` (also in the app menu) skips tonight's 1 AM check — resets on reboot. `--off` / `--status`. |
 | 🩺 **sleepos-doctor** | "Is everything okay?" — checks timers, session reachability, helpers (kdialog, playerctl, notify-send, mpv), ASMR folder, sleep log and caffeine in one list with ✓/✗ and a hint for each problem. |
+| 🌙 **Night lines** | The 1 AM dialog and the good-night line pick a kind sentence from `/etc/sleepos/nightlines.txt` — *"nothing out here is worth losing tomorrow for."* Add your own. |
+| 🌙 **Stay-up company** | `COMPANY=1`: while `sleepos-caffeine` is on, a quiet *"you're still up — that's fine, I'm here"* at most twice a night. |
+| 🌙 **Wind down** | `WIND_DOWN=1`: one gentle notice an hour before bedtime — *"maybe close the tab you're not reading."* |
 | 📊 **sleepos-status** | One screen: version, timers and their next run, tonight's state, any sleep block, last sleep with 7-day average, settings. |
 | 📈 **7-day average** | The morning check and sleepfetch show `7d avg 6h 45m` from the sleep history (`~/.local/state/sleepos/sleep.log`); `sleepos-status` draws it as an ASCII bar graph (█ = 25 min, full bar = 10 h). |
 | 🖥️ **App menu entries** | *SleepOS Info* (sleepfetch), *SleepOS Status* (`sleepos-status`), *SleepOS ASMR*, *Stay Up Tonight* — all with the crescent-moon icon |
@@ -86,6 +89,9 @@ ASMR_DIR=/usr/share/sleepos/asmr   # folder with ASMR audio for asmr-play
 ASMR_AUTOPLAY=1      # 1 = start asmr-play after you answer "yes, I'm awake"
 RECHECK_MIN=30       # after "yes I'm awake", ask again in this many minutes
 INHIBIT_CHECK=1      # 1 = respect systemd-inhibit sleep/shutdown blocks
+NIGHTLINES=/etc/sleepos/nightlines.txt  # kind lines for the 1 AM dialog + good night
+COMPANY=0            # 1 = while sleepos-caffeine is on, a quiet "I'm here" (max 2x/night)
+WIND_DOWN=0          # 1 = gentle notice an hour before NIGHT_START
 BED_TARGET=01:00     # the bedtime the morning check measures against
 SLEEP_LOG=/var/log/sleepos-sleep.log
 ASMR_LIST=/etc/sleepos/asmr.txt

@@ -23,6 +23,7 @@ CONF=/etc/hygiene.conf
 : "${MAX_MEDIA_WAIT:=600}"      # never wait longer than this, even for a long mix
 : "${ASMR_PROMPT:=1}"
 : "${ASMR_LIST:=/etc/sleepos/asmr.txt}"
+: "${NIGHTLINES:=/etc/sleepos/nightlines.txt}"
 : "${ASMR_DIR:=/usr/share/sleepos/asmr}"
 : "${ASMR_AUTOPLAY:=1}"
 : "${SLEEP_LOG:=/var/log/sleepos-sleep.log}"
@@ -54,6 +55,15 @@ asmr_hint() {
   printf '%s' "${_list[$((RANDOM % ${#_list[@]}))]}"
 }
 
+nightline() {
+  local f="$NIGHTLINES" line
+  [ -r "$f" ] || return 1
+  mapfile -t _lines < <(grep -vE '^\s*($|#)' "$f")
+  [ "${#_lines[@]}" -gt 0 ] || return 1
+  line="${_lines[$((RANDOM % ${#_lines[@]}))]}"
+  [ -n "$line" ] && printf '%s' "$line"
+}
+
 schedule_recheck() {
   if command -v systemd-run >/dev/null 2>&1; then
     systemd-run --quiet --collect --on-active="${RECHECK_MIN}min" \
@@ -82,6 +92,8 @@ blocking_what() {
     | awk '$NF == "block" && /sleep|shutdown/ { print $1; exit }'
 }
 
+nl=$(nightline || true)
+
 playing=0
 wait=0
 if command -v playerctl >/dev/null 2>&1; then
@@ -106,7 +118,7 @@ if [ "$playing" = 1 ]; then
   if [ "$ASMR_PROMPT" = "1" ] && command -v kdialog >/dev/null 2>&1; then
     if ui_run kdialog --title "SleepOS" \
          --yes-label "30 more minutes" --no-label "Sleep now" \
-         --yesno "Still up?\n\nThe track's done — sleeping in 10 s." \
+         --yesno "Still up?${nl:+\n\n$nl}\n\nThe track's done — sleeping in 10 s." \
          --timeout 10 2>/dev/null; then
       stay_up
     fi
@@ -116,7 +128,7 @@ else
     # countdown you can cancel
     if ui_run kdialog --title "SleepOS" \
          --yes-label "Wait, I'm awake" --no-label "Sleep now" \
-         --yesno "It's ${hour}:00 — time to sleep.\n\nSleeping in ${GRACE} s." \
+         --yesno "It's ${hour}:00 — time to sleep.${nl:+\n\n$nl}\n\nSleeping in ${GRACE} s." \
          --timeout "$GRACE" 2>/dev/null; then
       say "Fine — I'll come back in ${RECHECK_MIN} minutes."
       schedule_recheck
@@ -136,7 +148,8 @@ if [ -n "$who" ]; then
   exit 0
 fi
 
-say "Good night."
+gn=$(nightline || true)
+say "${gn:-Good night.}"
 if [ -d "$(dirname "$SLEEP_LOG")" ]; then
   printf 'sleep %s\n' "$(date +%s)" >> "$SLEEP_LOG" 2>/dev/null || true
 fi
