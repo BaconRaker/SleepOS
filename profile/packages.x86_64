@@ -127,6 +127,7 @@ xfsprogs
 xl2tpd
 zsh
 libnotify
+kdialog
 playerctl
 plasma-meta
 sddm
