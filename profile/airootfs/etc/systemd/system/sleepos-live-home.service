@@ -1,0 +1,16 @@
+[Unit]
+Description=SleepOS live: give /home/sleepy to the sleepy user
+# mkarchiso copies profile/airootfs with --no-preserve=ownership, so files we
+# ship in /home/sleepy arrive as root:root and the live user cannot write
+# ~/.config (KDE portal: "configuration file ... not writable").
+ConditionPathExists=/home/sleepy
+After=local-fs.target systemd-sysusers.service
+Before=display-manager.service sddm.service systemd-user-sessions.service
+
+[Service]
+Type=oneshot
+ExecStart=/bin/chown -R 1000:1000 /home/sleepy
+ExecStart=/bin/chmod 0755 /home/sleepy
+
+[Install]
+WantedBy=multi-user.target

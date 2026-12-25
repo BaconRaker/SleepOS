@@ -47,7 +47,7 @@ for f in "$ROOT"/usr/local/bin/* "$ROOT/usr/local/lib/sleepos/ui.sh" "$ROOT/etc/
 done
 
 say "systemd units"
-for u in hygiene-night.timer hygiene-night.service hygiene-uptime.timer hygiene-uptime.service; do
+for u in hygiene-night.timer hygiene-night.service hygiene-uptime.timer hygiene-uptime.service sleepos-live-home.service; do
   if have "/etc/systemd/system/$u"; then ok "unit $u"; else bad "unit $u"; fi
 done
 if [ -z "$ROOT" ] && command -v systemctl >/dev/null 2>&1; then
