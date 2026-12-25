@@ -3,3 +3,4 @@ work/
 *.qcow2
 *.part-*
 WIP.txt
+RELEASING.md
