@@ -172,6 +172,8 @@ Edit with:  sudo nano /etc/hygiene.conf   (changes apply on the next run)
     COMPANY=0            1 = quiet "you're still up, that's fine, I'm here" while
                          sleepos-caffeine is on (max 2x per night)
     WIND_DOWN=0          1 = gentle notice an hour before NIGHT_START
+    WAKE_ALARM=          e.g. 07:00 — the PC wakes itself from suspend at that
+                         time (empty = off; needs RTC wake-from-suspend support)
 
 Turn everything off:
     sudo systemctl disable --now hygiene-night.timer hygiene-uptime.timer

@@ -27,7 +27,8 @@ CONF=/etc/hygiene.conf
 : "${ASMR_DIR:=/usr/share/sleepos/asmr}"
 : "${ASMR_AUTOPLAY:=1}"
 : "${SLEEP_LOG:=/var/log/sleepos-sleep.log}"
-: "${RECHECK_MIN:=30}"          # after "30 more minutes" / inhibited, come back in this many minutes
+: "${RECHECK_MIN:=30}"
+: "${WAKE_ALARM:=}"         # e.g. 07:00 — RTC wakealarm before suspending; empty = off          # after "30 more minutes" / inhibited, come back in this many minutes
 : "${INHIBIT_CHECK:=1}"         # respect systemd-inhibit sleep/shutdown blocks
 
 # shellcheck disable=SC1091
@@ -62,6 +63,18 @@ nightline() {
   [ "${#_lines[@]}" -gt 0 ] || return 1
   line="${_lines[$((RANDOM % ${#_lines[@]}))]}"
   [ -n "$line" ] && printf '%s' "$line"
+}
+
+set_wake_alarm() {
+  local rtc=/sys/class/rtc/rtc0/wakealarm t now
+  [ -n "$WAKE_ALARM" ] || return 0
+  [ "$ACTION" = "suspend" ] || return 0
+  [ -w "$rtc" ] || return 0
+  now=$(date +%s)
+  t=$(date -d "$WAKE_ALARM" +%s 2>/dev/null) || return 0
+  [ "$t" -gt "$now" ] || t=$(date -d "tomorrow $WAKE_ALARM" +%s 2>/dev/null) || return 0
+  printf '0\n' > "$rtc" 2>/dev/null || true
+  printf '%s\n' "$t" > "$rtc" 2>/dev/null || true
 }
 
 schedule_recheck() {
@@ -153,4 +166,5 @@ say "${gn:-Good night.}"
 if [ -d "$(dirname "$SLEEP_LOG")" ]; then
   printf 'sleep %s\n' "$(date +%s)" >> "$SLEEP_LOG" 2>/dev/null || true
 fi
+set_wake_alarm
 systemctl "$ACTION"

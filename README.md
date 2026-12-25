@@ -45,6 +45,7 @@ Because defaults are the product. Everything in SleepOS could be assembled on st
 | 🌙 **Night lines** | The 1 AM dialog and the good-night line pick a kind sentence from `/etc/sleepos/nightlines.txt` — *"nothing out here is worth losing tomorrow for."* Add your own. |
 | 🌙 **Stay-up company** | `COMPANY=1`: while `sleepos-caffeine` is on, a quiet *"you're still up — that's fine, I'm here"* at most twice a night. |
 | 🌙 **Wind down** | `WIND_DOWN=1`: one gentle notice an hour before bedtime — *"maybe close the tab you're not reading."* |
+| ⏰ **Wake alarm** | `WAKE_ALARM=07:00` (empty = off): before suspending, `hygiene-night` sets the RTC wakealarm so the PC wakes itself. Needs an RTC that supports wake-from-suspend — fails silently otherwise. |
 | 📊 **sleepos-status** | One screen: version, timers and their next run, tonight's state, any sleep block, last sleep with 7-day average, settings. |
 | 📈 **7-day average** | The morning check and sleepfetch show `7d avg 6h 45m` from the sleep history (`~/.local/state/sleepos/sleep.log`); `sleepos-status` draws it as an ASCII bar graph (█ = 25 min, full bar = 10 h). |
 | 🖥️ **App menu entries** | *SleepOS Info* (sleepfetch), *SleepOS Status* (`sleepos-status`), *SleepOS ASMR*, *Stay Up Tonight* — all with the crescent-moon icon |
@@ -92,6 +93,7 @@ INHIBIT_CHECK=1      # 1 = respect systemd-inhibit sleep/shutdown blocks
 NIGHTLINES=/etc/sleepos/nightlines.txt  # kind lines for the 1 AM dialog + good night
 COMPANY=0            # 1 = while sleepos-caffeine is on, a quiet "I'm here" (max 2x/night)
 WIND_DOWN=0          # 1 = gentle notice an hour before NIGHT_START
+WAKE_ALARM=          # e.g. WAKE_ALARM=07:00 — RTC wake alarm before suspending (off)
 BED_TARGET=01:00     # the bedtime the morning check measures against
 SLEEP_LOG=/var/log/sleepos-sleep.log
 ASMR_LIST=/etc/sleepos/asmr.txt
