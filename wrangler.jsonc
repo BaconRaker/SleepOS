@@ -1,0 +1,8 @@
+{
+  // Cloudflare Workers (static assets) — serves ./site at sleepos.<subdomain>.workers.dev
+  "name": "sleepos",
+  "compatibility_date": "2026-12-26",
+  "assets": {
+    "directory": "./site"
+  }
+}
