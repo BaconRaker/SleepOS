@@ -13,6 +13,8 @@ An Arch-based Linux distro with one opinion: your computer should look after you
 [![Desktop: KDE Plasma 6](https://img.shields.io/badge/desktop-KDE%20Plasma%206-1d99f3?logo=kde&logoColor=white)](https://kde.org/plasma-desktop/)
 [![Version](https://img.shields.io/badge/version-2026.12.25-8f7ae8)](../../releases)
 
+[**Website**](https://sleepos.baconraker.workers.dev) · [**Download 2026.12.25**](https://pub-8e2d50a62d8f46e5a6605be3ae8d2522.r2.dev/sleepos-2026.12.25-x86_64.iso) · [Forum thread](https://bbs.archlinux.org/viewtopic.php?pid=2317187#p2317187)
+
 <img src="art/wallpaper.png" alt="SleepOS wallpaper" width="720">
 
 </div>
