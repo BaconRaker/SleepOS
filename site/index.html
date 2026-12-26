@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SleepOS — the distro that gets you to bed</title>
+<meta name="description" content="An Arch-based Linux distro with one opinion: your computer should look after you.">
+<style>
+  :root { --bg:#0d1024; --bg2:#171b3a; --fg:#eceafc; --muted:#a7a3c8; --acc:#f3dfa2; --card:#141834; --line:#2a2f55; }
+  * { box-sizing: border-box; }
+  body { margin:0; background: var(--bg) radial-gradient(900px 500px at 75% 0%, #262b58 0%, transparent 70%); color: var(--fg);
+         font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; line-height: 1.55; }
+  a { color: var(--acc); }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 28px 20px 60px; }
+  header { text-align: center; padding: 26px 0 10px; }
+  header img { width: 120px; height: 120px; }
+  h1 { font-size: 2.6rem; margin: 8px 0 0; letter-spacing: -1px; }
+  .tag { color: var(--muted); font-size: 1.1rem; margin: 4px 0 22px; }
+  .btns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .btn { display: inline-block; padding: 12px 20px; border-radius: 10px; text-decoration: none; font-weight: 600;
+         background: var(--acc); color: #1a1a2e; }
+  .btn.ghost { background: transparent; color: var(--fg); border: 1px solid var(--line); }
+  h2 { font-size: 1.3rem; margin: 38px 0 10px; }
+  .shot { width: 100%; border-radius: 12px; border: 1px solid var(--line); display: block; margin: 10px 0; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+  .card b { color: var(--acc); }
+  code, pre { font-family: ui-monospace, "JetBrains Mono", Menlo, Consolas, monospace; font-size: .92rem; }
+  pre { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; overflow: auto; }
+  .sum { word-break: break-all; color: var(--muted); font-size: .85rem; }
+  footer { margin-top: 44px; color: var(--muted); font-size: .85rem; text-align: center; }
+  footer a { color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <img src="logo.svg" alt="SleepOS logo">
+  <h1>SleepOS</h1>
+  <p class="tag"><b>The distro that gets you to bed.</b><br>An Arch-based Linux distro with one opinion: your computer should look after you.</p>
+  <div class="btns">
+    <a class="btn" href="https://archive.org/download/sleepos-2026.12.24-x86_64/sleepos-2026.12.24-x86_64.iso">Download 2026.12.24 (2.1 GB)</a>
+    <a class="btn ghost" href="https://github.com/BaconRaker/SleepOS">Source on GitHub</a>
+  </div>
+</header>
+
+<img class="shot" src="screenshot-desktop.png" alt="SleepOS desktop with sleepfetch in Konsole">
+
+<h2>What it is</h2>
+<p>At 01:00 a dialog asks <em>"Still up?"</em> — <b>[Sleep now]</b> or <b>[Wait, I'm awake]</b>.
+If you ignore it, the machine counts down and suspends. In the morning it tells you how long you slept,
+the 7-day average, and says good morning. Everything is one readable file, <code>/etc/hygiene.conf</code> —
+turn the timers off and it's just Arch with a moon.</p>
+
+<div class="grid">
+  <div class="card"><b>01:00 check</b><br>Still up? Sleep now, or 30 more minutes (asked again).</div>
+  <div class="card"><b>Morning check</b><br>Slept 6 h 20 m · 7-day average · Welcome back.</div>
+  <div class="card"><b>sleepos-status</b><br>One screen: timers, state, last sleep, 7-day bar graph.</div>
+  <div class="card"><b>sleepos-doctor</b><br>"Is everything okay?" — ✓/✗ with a hint for each problem.</div>
+  <div class="card"><b>Honest errors</b><br>slur_mode: refusals and errors that actually say something.</div>
+  <div class="card"><b>Night lines</b><br>Kind lines in the 1 AM dialog and as good night.</div>
+</div>
+
+<h2>Install</h2>
+<pre># 1. Write the ISO to a USB stick (check the device with lsblk first!)
+sudo dd if=sleepos-2026.12.24-x86_64.iso of=/dev/sdX bs=4M status=progress oflag=sync
+
+# 2. Boot it, pick "Install SleepOS" (uses archinstall)
+# 3. After reboot, log in and run:
+sleepos-enroll
+sleepos-doctor</pre>
+<p>Needs internet during installation. Tested in QEMU; bare metal untested.</p>
+
+<h2>Checksum (2026.12.24)</h2>
+<p class="sum">SHA-256: 569555c1cbb501915808793f2b5a9340c0542772f48fcf0f9a04da7fe38c08da</p>
+
+<h2>Links</h2>
+<p><a href="https://github.com/BaconRaker/SleepOS">GitHub repository</a> ·
+   <a href="https://github.com/BaconRaker/SleepOS/releases/latest">Releases</a> ·
+   <a href="https://archive.org/details/sleepos-2026.12.24-x86_64">Archive.org item</a> ·
+   <a href="https://bbs.archlinux.org/viewtopic.php?pid=2317187#p2317187">Arch forum thread</a></p>
+
+<footer>SleepOS — source under PolyForm Noncommercial 1.0.0. Go to sleep.</footer>
+</div>
+</body>
+</html>
