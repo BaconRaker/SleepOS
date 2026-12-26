@@ -56,7 +56,7 @@ Because defaults are the product. Everything in SleepOS could be assembled on st
 | 🌌 **sleepfetch** | Your own fetch: moon ASCII art + system info + **"Sleep at 01:00:00 CET"**. |
 | 🎨 **Branding** | Night-sky wallpaper, crescent-moon logo, SleepOS SDDM theme, `os-release`, motd — *"Go to sleep."* |
 | 📦 **"Install SleepOS"** | archinstall right in the application menu: your user, your password, your disk. |
-| 🧹 **sleepos-enroll** | After the installer: one command copies the sleep coach, slur_mode, sleepfetch, branding into the installed system and fills in anything missing. |
+| 🧹 **sleepos-enroll** | After the installer: **one command** — finds and mounts the new root, copies the sleep coach, slur_mode, sleepfetch, branding into it and fills in anything missing. |
 
 ## Install in short
 
@@ -66,12 +66,14 @@ Because defaults are the product. Everything in SleepOS could be assembled on st
 4. When it finishes choose **Exit** (not reboot), then in the Konsole:
 
    ```bash
-   lsblk
-   sudo mount /dev/<root-partition> /mnt
-   sudo sleepos-enroll /mnt
-   sudo umount /mnt
+   sudo sleepos-enroll
    reboot
    ```
+
+   `sleepos-enroll` finds the installed root partition itself, mounts it, copies
+   SleepOS in, and unmounts when it's done. If it finds more than one
+   candidate it lists them: `sudo sleepos-enroll /dev/nvme0n1p2` (or the mount
+   point) works too.
 
 5. **Unplug the USB.** Log in at the crescent-moon SDDM screen. You're in SleepOS.
 

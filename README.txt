@@ -79,14 +79,15 @@ INSTALL - STEP BY STEP
 
 4. When it finishes, choose "Exit" - do NOT reboot from the installer yet.
 
-5. In the live Konsole (the terminal you are in), find your new root
-   partition with lsblk, then:
+5. In the live Konsole (the terminal you are in), run:
 
-       lsblk
-       sudo mount /dev/<root-partition> /mnt     (e.g. /dev/nvme0n1p2)
-       sudo sleepos-enroll /mnt
-       sudo umount /mnt
+       sudo sleepos-enroll
        reboot
+
+   sleepos-enroll finds the installed root partition, mounts it on /mnt, copies
+   everything in, and unmounts it at the end. If several partitions qualify it
+   lists them; then pass the right one: sudo sleepos-enroll /dev/nvme0n1p2
+   (a partition or an already-mounted path works too).
 
    sleepos-enroll copies the sleep coach, slur_mode, sleepfetch, wallpaper,
    SDDM theme and branding into the installed system, enables the timers,

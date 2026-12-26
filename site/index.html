@@ -55,22 +55,32 @@ the 7-day average, and says good morning. Everything is one readable file, <code
 turn the timers off and it's just Arch with a moon.</p>
 
 <div class="grid">
-  <div class="card"><b>01:00 check</b><br>Still up? Sleep now, or 30 more minutes (asked again).</div>
+  <div class="card"><b>01:00 check</b><br>Still up? [Sleep now] or [30 more minutes] — timeout sleeps.</div>
   <div class="card"><b>Morning check</b><br>Slept 6 h 20 m · 7-day average · Welcome back.</div>
-  <div class="card"><b>sleepos-status</b><br>One screen: timers, state, last sleep, 7-day bar graph.</div>
+  <div class="card"><b>sleepos-status</b><br>One screen: timers, next run, state, last sleep, 7-day bar graph.</div>
   <div class="card"><b>sleepos-doctor</b><br>"Is everything okay?" — ✓/✗ with a hint for each problem.</div>
-  <div class="card"><b>Honest errors</b><br>slur_mode: refusals and errors that actually say something.</div>
+  <div class="card"><b>Stay Up Tonight</b><br><code>sleepos-caffeine</code> — one night off; it says so and comes back.</div>
+  <div class="card"><b>ASMR player</b><br>Plays a track while you wind down; <code>asmr-play</code> on demand.</div>
   <div class="card"><b>Night lines</b><br>Kind lines in the 1 AM dialog and as good night.</div>
+  <div class="card"><b>7-day average</b><br>Average sleep from the history, plus an ASCII bar graph.</div>
+  <div class="card"><b>Wake alarm</b><br><code>WAKE_ALARM=07:00</code> (off by default) — the PC wakes itself.</div>
+  <div class="card"><b>Honest errors</b><br>slur_mode: refusals and errors that actually say something.</div>
+  <div class="card"><b>sleepfetch</b><br>Your own fetch: moon, system info, <i>Sleep at 01:00:00 CET</i>.</div>
+  <div class="card"><b>Grind check</b><br>5 days uptime without a break? It tells you to rest.</div>
+  <div class="card"><b>Branding</b><br>Night-sky wallpaper, crescent-moon logo, SleepOS SDDM.</div>
+  <div class="card"><b>Install SleepOS</b><br>archinstall in the menu: your user, your password, your disk.</div>
 </div>
 
 <h2>Install</h2>
 <pre># 1. Write the ISO to a USB stick (check the device with lsblk first!)
 sudo dd if=sleepos-2026.12.25-x86_64.iso of=/dev/sdX bs=4M status=progress oflag=sync
 
-# 2. Boot it, pick "Install SleepOS" (uses archinstall)
-# 3. After reboot, log in and run:
-sleepos-enroll
-sleepos-doctor</pre>
+# 2. Boot it, pick "Install SleepOS" (archinstall — needs internet)
+# 3. When the installer finishes: Exit (don't reboot), then in Konsole:
+sudo sleepos-enroll     # finds + mounts the new root, copies SleepOS in, unmounts
+
+# 4. Unplug the USB, reboot, log in, run:
+sleepos-doctor          # should be all ✓</pre>
 <p>Needs internet during installation. Tested in QEMU; bare metal untested.</p>
 
 <p class="sum">Torrent (above) or magnet:<br>

@@ -5,11 +5,51 @@
 set -euo pipefail
 
 TARGET="${1:-/mnt}"
+TARGET_GIVEN="${1:-}"
+MNT_SELF=0
+
+# target is a block device? mount it (or use where it is already mounted)
+if [ -n "$TARGET_GIVEN" ] && [ -b "$TARGET_GIVEN" ]; then
+  mp=$(lsblk -no MOUNTPOINT "$TARGET_GIVEN" 2>/dev/null | head -n1)
+  if [ -z "$mp" ]; then
+    echo "mounting $TARGET_GIVEN on /mnt ..."
+    mount "$TARGET_GIVEN" /mnt || { echo "sleepos-enroll: could not mount $TARGET_GIVEN" >&2; exit 1; }
+    TARGET=/mnt
+    MNT_SELF=1
+  else
+    TARGET="$mp"
+  fi
+fi
 
 if [ ! -d "$TARGET/usr" ] || [ ! -d "$TARGET/etc" ]; then
-  echo "sleepos-enroll: '$TARGET' does not look like a mounted target root" >&2
-  echo "usage: sleepos-enroll /path/to/target-root" >&2
-  exit 1
+  # no argument: find the installed root partition ourselves
+  if [ -z "$TARGET_GIVEN" ]; then
+    live_dev=$(findmnt -n -o SOURCE /run/archiso/bootmnt 2>/dev/null || true)
+    cands=()
+    while read -r dev _fst; do
+      [ -n "$dev" ] || continue
+      [ "$dev" = "$live_dev" ] && continue
+      [ -z "$(lsblk -no MOUNTPOINT "$dev" 2>/dev/null)" ] || continue
+      cands+=("$dev")
+    done < <(lsblk -rpnpo NAME,FSTYPE | awk '$2 == "ext4" || $2 == "btrfs" || $2 == "xfs" { print $1, $2 }')
+
+    if [ "${#cands[@]}" -eq 1 ]; then
+      echo "found installed root: ${cands[0]} — mounting on /mnt ..."
+      mount "${cands[0]}" /mnt || { echo "sleepos-enroll: could not mount ${cands[0]}" >&2; exit 1; }
+      TARGET=/mnt
+      MNT_SELF=1
+    elif [ "${#cands[@]}" -gt 1 ]; then
+      echo "sleepos-enroll: several partitions found — pick the installed root:" >&2
+      printf '  sudo sleepos-enroll %s\n' "${cands[@]}" >&2
+      exit 1
+    fi
+  fi
+
+  if [ ! -d "$TARGET/usr" ] || [ ! -d "$TARGET/etc" ]; then
+    echo "sleepos-enroll: '$TARGET' does not look like a mounted target root" >&2
+    echo "usage: sleepos-enroll [/path/to/target-root | /dev/sdX2]" >&2
+    exit 1
+  fi
 fi
 
 if [ ! -r /etc/hygiene.conf ]; then
@@ -132,4 +172,10 @@ if [ -x "$TARGET/usr/bin/pacman" ] && command -v arch-chroot >/dev/null 2>&1; th
   fi
 fi
 
-echo "Done. Unmount $TARGET and reboot into the installed system."
+if [ "$MNT_SELF" = "1" ]; then
+  sync
+  umount "$TARGET" || true
+  echo "Done. $TARGET unmounted — reboot into the installed system."
+else
+  echo "Done. Unmount $TARGET and reboot into the installed system."
+fi
