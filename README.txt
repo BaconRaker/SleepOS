@@ -89,6 +89,14 @@ INSTALL - STEP BY STEP
    lists them; then pass the right one: sudo sleepos-enroll /dev/nvme0n1p2
    (a partition or an already-mounted path works too).
 
+   Fallback, by hand:
+
+       lsblk
+       sudo mount /dev/<root-partition> /mnt     (e.g. /dev/nvme0n1p2)
+       sudo sleepos-enroll /mnt
+       sudo umount /mnt
+       reboot
+
    sleepos-enroll copies the sleep coach, slur_mode, sleepfetch, wallpaper,
    SDDM theme and branding into the installed system, enables the timers,
    installs anything missing (libnotify, playerctl, KDE Plasma + SDDM if you

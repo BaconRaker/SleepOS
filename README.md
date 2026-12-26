@@ -75,6 +75,17 @@ Because defaults are the product. Everything in SleepOS could be assembled on st
    candidate it lists them: `sudo sleepos-enroll /dev/nvme0n1p2` (or the mount
    point) works too.
 
+   <details><summary>Fallback — do it by hand</summary>
+
+   ```bash
+   lsblk
+   sudo mount /dev/<root-partition> /mnt     # e.g. /dev/nvme0n1p2
+   sudo sleepos-enroll /mnt
+   sudo umount /mnt
+   reboot
+   ```
+   </details>
+
 5. **Unplug the USB.** Log in at the crescent-moon SDDM screen. You're in SleepOS.
 
 The full guide — settings, troubleshooting, VM testing — is in [README.txt](README.txt).
