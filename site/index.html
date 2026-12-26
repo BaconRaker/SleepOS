@@ -80,7 +80,14 @@ sudo dd if=sleepos-2026.12.25-x86_64.iso of=/dev/sdX bs=4M status=progress oflag
 sudo sleepos-enroll     # finds + mounts the new root, copies SleepOS in, unmounts
 
 # 4. Unplug the USB, reboot, log in, run:
-sleepos-doctor          # should be all ✓</pre>
+sleepos-doctor          # should be all ✓
+
+# Fallback if sleepos-enroll can't find the root by itself:
+lsblk
+sudo mount /dev/<root-partition> /mnt
+sudo sleepos-enroll /mnt
+sudo umount /mnt
+reboot</pre>
 <p>Needs internet during installation. Tested in QEMU; bare metal untested.</p>
 
 <p class="sum">Torrent (above) or magnet:<br>
