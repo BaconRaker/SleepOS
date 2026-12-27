@@ -151,8 +151,8 @@ if [ -x "$TARGET/usr/bin/pacman" ] && command -v arch-chroot >/dev/null 2>&1; th
   fi
 
   # the hygiene scripts need these
-  arch-chroot "$TARGET" pacman -S --noconfirm --needed libnotify playerctl mpv || \
-    echo "sleepos-enroll: pacman failed (no network?) — install libnotify, playerctl and mpv later" >&2
+  arch-chroot "$TARGET" pacman -S --noconfirm --needed libnotify kdialog playerctl mpv || \
+    echo "sleepos-enroll: pacman failed (no network?) — install libnotify, kdialog, playerctl and mpv later" >&2
 
   # no desktop at all? install Plasma + SDDM
   if [ ! -f "$TARGET/usr/share/wayland-sessions/plasma.desktop" ]; then
