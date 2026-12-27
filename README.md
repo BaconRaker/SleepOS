@@ -11,7 +11,7 @@ An Arch-based Linux distro with one opinion: your computer should look after you
 [![License: PolyForm Noncommercial](https://img.shields.io/badge/license-PolyForm%20Noncommercial%201.0.0-6f5bd8)](LICENSE)
 [![Base: Arch Linux](https://img.shields.io/badge/base-Arch%20Linux-1793d1?logo=archlinux&logoColor=white)](https://archlinux.org)
 [![Desktop: KDE Plasma 6](https://img.shields.io/badge/desktop-KDE%20Plasma%206-1d99f3?logo=kde&logoColor=white)](https://kde.org/plasma-desktop/)
-[![Version](https://img.shields.io/badge/version-2026.12.25-8f7ae8)](../../releases)
+[![Version](https://img.shields.io/badge/version-2026.12.27-8f7ae8)](../../releases)
 
 [**Website**](https://sleepos.baconraker.workers.dev) · [**Download 2026.12.25**](https://pub-8e2d50a62d8f46e5a6605be3ae8d2522.r2.dev/sleepos-2026.12.25-x86_64.iso) · [Forum thread](https://bbs.archlinux.org/viewtopic.php?pid=2317187#p2317187)
 
