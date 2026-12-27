@@ -99,7 +99,7 @@ INSTALL - STEP BY STEP
 
    sleepos-enroll copies the sleep coach, slur_mode, sleepfetch, wallpaper,
    SDDM theme and branding into the installed system, enables the timers,
-   installs anything missing (libnotify, playerctl, KDE Plasma + SDDM if you
+   installs anything missing (libnotify, kdialog, playerctl, KDE Plasma + SDDM if you
    skipped the profile), enables SDDM and sets the hostname to sleepos.
 
 6. Unplug the USB stick. The PC boots from its hard drive.
