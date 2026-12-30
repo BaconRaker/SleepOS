@@ -129,20 +129,20 @@ if [ "$playing" = 1 ]; then
 
   # "Still up?" — a choice, not a test (if the dialog is on screen you're awake)
   if [ "$ASMR_PROMPT" = "1" ] && command -v kdialog >/dev/null 2>&1; then
-    if ui_run kdialog --title "SleepOS" \
+    if ui_run timeout 10 kdialog --title "SleepOS" \
          --yes-label "30 more minutes" --no-label "Sleep now" \
          --yesno "Still up?${nl:+\n\n$nl}\n\nThe track's done — sleeping in 10 s." \
-         --timeout 10 2>/dev/null; then
+         2>/dev/null; then
       stay_up
     fi
   fi
 else
   if [ "$ASMR_PROMPT" = "1" ] && command -v kdialog >/dev/null 2>&1; then
     # countdown you can cancel
-    if ui_run kdialog --title "SleepOS" \
+    if ui_run timeout "$GRACE" kdialog --title "SleepOS" \
          --yes-label "Wait, I'm awake" --no-label "Sleep now" \
          --yesno "It's ${hour}:00 — time to sleep.${nl:+\n\n$nl}\n\nSleeping in ${GRACE} s." \
-         --timeout "$GRACE" 2>/dev/null; then
+         2>/dev/null; then
       say "Fine — I'll come back in ${RECHECK_MIN} minutes."
       schedule_recheck
       exit 0
