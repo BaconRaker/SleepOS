@@ -10,6 +10,7 @@ sleepos_ui_init() {
   UI_BUS=""; UI_UID=""; UI_USER=""; UI_WD=""
   for b in /run/user/*/bus; do
     [ -S "$b" ] || continue
+    case "$b" in /run/user/0/*) continue ;; esac   # root's bus is not a desktop session
     UI_BUS=$b
     break
   done
