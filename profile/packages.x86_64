@@ -135,3 +135,14 @@ konsole
 dolphin
 spectacle
 mpv
+networkmanager
+plasma-nm
+bluez
+bluez-utils
+bluedevil
+pipewire
+pipewire-pulse
+pipewire-alsa
+wireplumber
+pavucontrol
+polkit-kde-agent
